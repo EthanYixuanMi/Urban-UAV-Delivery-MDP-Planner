@@ -1,4 +1,4 @@
-# Urban UAV Delivery MDP Planner (CPS 4801 Final Project)
+# Urban UAV Delivery MDP Planner
 
 An interactive intelligent decision-making system that models autonomous medical drone routing in windy urban airspace as a **Markov Decision Process (MDP)**, solved from scratch with **Value Iteration** and **Policy Iteration** (CPS 4801 Lectures 5 & 6) and quantitatively benchmarked against **Deterministic A\* Replanning** (Lecture 3) and **Greedy Manhattan** baselines.
 
