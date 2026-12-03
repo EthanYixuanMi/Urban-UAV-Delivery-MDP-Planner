@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Urban UAV Delivery MDP Planner — Interactive City Airspace Demo (CPS 4801)</title>
+<style>
+  :root {
+    --bg: #070d19;
+    --bg2: #0d1628;
+    --panel: rgba(15, 25, 46, 0.92);
+    --panel-border: rgba(56, 189, 248, 0.22);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --emerald: #10b981;
+    --coral: #f43f5e;
+    --amber: #f59e0b;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: radial-gradient(circle at 18% 10%, #10213d 0%, #070d19 60%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 22px;
+    background: rgba(9, 15, 29, 0.92);
+    border-bottom: 1px solid var(--panel-border);
+    backdrop-filter: blur(10px);
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; }
+  .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.2px; color: #f8fafc; }
+
+  .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-group {
+    display: inline-flex; background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 8px; padding: 3px;
+  }
+  .pill-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 5px 11px; font-size: 12px; font-weight: 600; border-radius: 6px;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .pill-btn:hover { color: #f8fafc; }
+  .pill-btn.active {
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    color: #fff; box-shadow: 0 2px 10px rgba(14, 165, 233, 0.35);
+  }
+  .action-btn {
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(14, 165, 233, 0.14);
+    color: #e0f2fe; padding: 6px 12px; font-size: 12px; font-weight: 600;
+    border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .action-btn:hover { background: rgba(14, 165, 233, 0.28); transform: translateY(-1px); }
+  .action-btn.emerald {
+    border-color: rgba(16, 185, 129, 0.6); background: rgba(16, 185, 129, 0.18); color: #d1fae5;
+  }
+  .action-btn.emerald:hover { background: rgba(16, 185, 129, 0.34); }
+  .action-btn.coral {
+    border-color: rgba(244, 63, 94, 0.55); background: rgba(244, 63, 94, 0.16); color: #ffe4e6;
+  }
+  .action-btn.amber {
+    border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.16); color: #fef3c7;
+  }
+
+  /* Main layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 280px minmax(520px, 1fr) 365px;
+    gap: 14px;
+    padding: 14px 18px 18px;
+    max-width: 1700px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1280px) {
+    .main-grid { grid-template-columns: 260px 1fr; }
+    .right-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  }
+  @media (max-width: 860px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .right-col { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  .card + .card { margin-top: 12px; }
+  .card-title {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--cyan);
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .card-title span.tag {
+    font-size: 10px; padding: 2px 7px; border-radius: 99px;
+    background: rgba(56, 189, 248, 0.14); color: #bae6fd; text-transform: none; letter-spacing: 0;
+  }
+
+  /* Sliders */
+  .ctrl-row { margin-bottom: 11px; }
+  .ctrl-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .ctrl-header .val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: #f8fafc; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--cyan); cursor: pointer; height: 5px;
+  }
+  .preset-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .chip {
+    font-size: 11px; padding: 3px 8px; border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(30, 41, 59, 0.7);
+    color: #cbd5e1; cursor: pointer; transition: all 0.12s;
+  }
+  .chip:hover { border-color: var(--cyan); color: #fff; background: rgba(14, 165, 233, 0.2); }
+  .chip.active {
+    border-color: var(--cyan); color: #ffffff; font-weight: 700;
+    background: rgba(14, 165, 233, 0.28);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+  }
+
+  /* Center Map Stage */
+  .map-stage-card { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .stage-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .route-banner {
+    font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 8px;
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.13); color: #a7f3d0;
+  }
+  .route-banner.risky {
+    border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.15); color: #fde68a;
+  }
+  .canvas-wrap {
+    position: relative; width: 100%; aspect-ratio: 10 / 7;
+    border-radius: 10px; overflow: hidden;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    background: #081222;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+  }
+  #mapCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+  .legend-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    justify-content: space-between; font-size: 11px; color: var(--muted);
+    padding: 4px 2px 0;
+  }
+  .legend-items { display: flex; flex-wrap: wrap; gap: 11px; align-items: center; }
+  .leg { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+  /* Iteration player bar */
+  .iter-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(9, 15, 29, 0.72); border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 9px; padding: 8px 11px; flex-wrap: wrap;
+  }
+  .iter-stats { font-size: 11.5px; color: #cbd5e1; font-family: ui-monospace, monospace; }
+  .iter-badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+    background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45);
+  }
+
+  /* Telemetry KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .kpi-box {
+    background: rgba(9, 15, 29, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 9px; padding: 9px 10px;
+  }
+  .kpi-box.mdp {
+    border-color: rgba(16, 185, 129, 0.58);
+    background: rgba(16, 185, 129, 0.10);
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.12);
+  }
+  .kpi-box.astar {
+    border-color: rgba(244, 63, 94, 0.55);
+    background: rgba(244, 63, 94, 0.10);
+    box-shadow: 0 0 14px rgba(244, 63, 94, 0.12);
+  }
+  .kpi-box.greedy {
+    border-color: rgba(245, 158, 11, 0.52);
+    background: rgba(245, 158, 11, 0.10);
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.11);
+  }
+  .kpi-label { font-size: 11px; font-weight: 700; color: #cbd5e1; margin-bottom: 5px; }
+  .kpi-main { font-size: 19px; font-weight: 800; font-family: ui-monospace, monospace; line-height: 1.1; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; font-family: ui-monospace, monospace; }
+
+  /* Swarm live counter bar */
+  .swarm-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: rgba(9, 15, 29, 0.85); border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 8px; padding: 7px 11px; font-size: 12px;
+  }
+  .swarm-bar .s-stat { font-family: ui-monospace, monospace; font-weight: 700; }
+  .speed-ctrl {
+    display: inline-flex; align-items: center; gap: 7px;
+    color: var(--muted); font-size: 11.5px;
+  }
+  .speed-ctrl input[type="range"] { width: 88px; }
+  .speed-ctrl .s-val {
+    font-family: ui-monospace, monospace; font-weight: 700; color: #e2e8f0; min-width: 56px;
+  }
+
+  /* Transparent Bellman Inspector */
+  .formula-box {
+    background: rgba(7, 13, 25, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 8px; padding: 8px 10px; margin-bottom: 9px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; color: #bae6fd; line-height: 1.45;
+  }
+  .wt-action {
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(9, 15, 29, 0.65);
+    border-radius: 8px; padding: 7px 9px; margin-bottom: 7px;
+  }
+  .wt-action.best {
+    border-color: rgba(16, 185, 129, 0.7);
+    background: rgba(16, 185, 129, 0.11);
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.14);
+  }
+  .wt-act-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 700; margin-bottom: 4px;
+  }
+  .wt-term {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.6px; color: #cbd5e1; line-height: 1.48;
+    display: flex; justify-content: space-between; gap: 6px;
+  }
+  .wt-term .neg { color: #fda4af; font-weight: 700; }
+  .wt-term .pos { color: #6ee7b7; font-weight: 700; }
+  .wt-term .bounce { color: #fde68a; }
+
+  /* Algo comparison mini table */
+  table.mini-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.mini-tbl th, table.mini-tbl td {
+    padding: 5px 6px; text-align: right; border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    font-family: ui-monospace, monospace;
+  }
+  table.mini-tbl th:first-child, table.mini-tbl td:first-child {
+    text-align: left; font-family: inherit; font-weight: 600; color: #e2e8f0;
+  }
+  table.mini-tbl th { color: var(--muted); font-size: 10.5px; text-transform: uppercase; }
+
+  /* Paint palette */
+  .paint-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .paint-btn {
+    font-size: 11px; padding: 4px 8px; border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.26); background: rgba(15, 23, 42, 0.8);
+    color: #cbd5e1; cursor: pointer;
+  }
+  .paint-btn.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.25); color: #fff; font-weight: 700; }
+
+  /* Collapsible advanced tools drawer */
+  details.fold-card { padding: 0; overflow: hidden; }
+  details.fold-card > summary {
+    list-style: none; cursor: pointer; padding: 11px 14px;
+    font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--muted); display: flex; align-items: center; justify-content: space-between;
+    user-select: none; transition: color 0.14s ease, background 0.14s ease;
+  }
+  details.fold-card > summary::-webkit-details-marker { display: none; }
+  details.fold-card > summary:hover { color: var(--cyan); background: rgba(56, 189, 248, 0.06); }
+  details.fold-card > summary::after { content: "▸"; font-size: 12px; transition: transform 0.16s ease; }
+  details.fold-card[open] > summary { color: var(--cyan); border-bottom: 1px solid rgba(148, 163, 184, 0.15); }
+  details.fold-card[open] > summary::after { transform: rotate(90deg); }
+  .fold-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 14px; }
+  .fold-sec-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--cyan); margin-bottom: 7px;
+  }
+
+  #convCanvas { width: 100%; height: 96px; display: block; margin-top: 6px; border-radius: 6px; background: rgba(7, 13, 25, 0.7); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Urban UAV Delivery MDP Planner</h1>
+  </div>
+
+  <div class="header-controls">
+    <div class="pill-group" id="mapSelector">
+      <button class="pill-btn active" data-map="downtown_canyon">Downtown Wind Canyon</button>
+      <button class="pill-btn" data-map="harbor_storm">Harbor Bridge Storm</button>
+      <button class="pill-btn" data-map="skyline_maze">Midtown Skyline Maze</button>
+    </div>
+    <button class="action-btn emerald" id="btnRaceSwarm" title="Launch 20 MDP UAVs vs 20 Deterministic A* UAVs simultaneously">
+      &#9654; Race 20-UAV Swarm (MDP vs A*)
+    </button>
+    <button class="action-btn" id="btnSingleFlight" title="Fly 1 MDP UAV and 1 A* UAV side-by-side">
+      &#9992; Fly 1v1
+    </button>
+    <button class="action-btn coral" id="btnStopFlights">
+      &#9632; Clear
+    </button>
+    <button class="action-btn amber" id="btnResetAllTop" title="Reset map, parameters, view layer, speed, and drones to defaults">
+      &#8634; Reset All
+    </button>
+  </div>
+</header>
+
+<div class="main-grid">
+
+  <!-- LEFT COLUMN: Controls & Parameters -->
+  <div class="left-col">
+    <div class="card">
+      <div class="card-title">
+        <span>Airspace &amp; MDP Parameters</span>
+      </div>
+
+      <div class="ctrl-row">
+        <div class="ctrl-header">
+          <span>Wind Intensity (Scale)</span>
+          <span class="val" id="valWind">1.00&times; (40% Canyon)</span>
+        </div>
+        <input type="range" id="sliderWind" min="0" max="1.5" step="0.05" value="1.0" />
+      </div>
+
+      <div class="ctrl-row">
+        <div class="ctrl-header">
+          <span>Battery Drain (Living Reward)</span>
+          <span class="val" id="valLiving">-1.0</span>
+        </div>
+        <input type="range" id="sliderLiving" min="-25" max="-0.2" step="0.2" value="-1.0" />
+      </div>
+
+      <div class="ctrl-row">
+        <div class="ctrl-header">
+          <span>Discount Factor (&gamma;)</span>
+          <span class="val" id="valGamma">0.95</span>
+        </div>
+        <input type="range" id="sliderGamma" min="0.50" max="0.99" step="0.01" value="0.95" />
+      </div>
+
+      <div class="ctrl-row" style="margin-bottom:4px;">
+        <div class="ctrl-header">
+          <span style="color:var(--muted);font-size:11px;">4-Min Demo Phase-Transition Presets:</span>
+        </div>
+        <div class="preset-chips" id="presetChips">
+          <button class="chip active" id="preDefault">Default (Windy)</button>
+          <button class="chip" id="preCalm">Calm Day (0% Wind)</button>
+          <button class="chip" id="preMidBat">Low Battery (-12)</button>
+          <button class="chip" id="preCritBat">Critical Battery (-22)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>VI vs. PI Convergence</span>
+        <span class="tag" id="viPiBadge">Exact Match</span>
+      </div>
+      <table class="mini-tbl">
+        <thead>
+          <tr><th>Solver</th><th>Iters</th><th>Backups</th><th>Time</th></tr>
+        </thead>
+        <tbody id="algoTableBody"></tbody>
+      </table>
+      <canvas id="convCanvas" width="248" height="96"></canvas>
+      <div style="font-size:10.5px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;">
+        <span><span style="color:#10b981;">&#9646;</span> Policy Fixed</span>
+        <span><span style="color:#38bdf8;">&#9646;</span> Log Residual &Delta;</span>
+      </div>
+    </div>
+
+    <details class="card fold-card" id="advancedTools">
+      <summary>More Tools (Layers &amp; Map Editor)</summary>
+      <div class="fold-body">
+        <div>
+          <div class="fold-sec-title">Visualization Layer</div>
+          <div class="pill-group" id="viewSelector" style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:3px;">
+            <button class="pill-btn active" data-view="values">V*(s) + Policy &pi;*</button>
+            <button class="pill-btn" data-view="qvalues">Q*(s,a) 4-Tri</button>
+            <button class="pill-btn" data-view="compare">MDP vs A* Path</button>
+            <button class="pill-btn" data-view="astar">A* Only</button>
+          </div>
+          <div style="margin-top:8px;font-size:11px;color:var(--muted);line-height:1.4;">
+            Click any flyable cell to inspect its <strong style="color:#e2e8f0;">Bellman Equation</strong> on the right.
+          </div>
+          <div class="preset-chips" style="margin-top:6px;">
+            <button class="chip" id="jumpWallBounce">Inspect (3,4) Wall-Bounce</button>
+            <button class="chip" id="jumpJunction">Inspect (3,1) Junction</button>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid rgba(148,163,184,0.14);padding-top:11px;">
+          <div class="fold-sec-title">Interactive Map Editor</div>
+          <div class="paint-row" id="paintTools" style="margin-top:0;">
+            <button class="paint-btn active" data-tool="inspect">Inspect Cell</button>
+            <button class="paint-btn" data-tool=".">Calm</button>
+            <button class="paint-btn" data-tool="W">Wind</button>
+            <button class="paint-btn" data-tool="B">Tower</button>
+            <button class="paint-btn" data-tool="X">Hazard</button>
+            <button class="paint-btn" data-tool="reset" style="border-color:rgba(244,63,94,0.4);color:#fda4af;">Reset Map</button>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- CENTER COLUMN: City Map Canvas + Player + Quantitative Comparison -->
+  <div class="center-col">
+    <div class="card map-stage-card">
+      <div class="stage-topbar">
+        <div>
+          <strong id="mapTitle" style="font-size:15px;color:#f8fafc;">Downtown Wind Canyon</strong>
+          <span id="mapSubtitle" style="font-size:12px;color:var(--muted);margin-left:8px;">Shortcut Risk vs. Riverfront Safe Corridor</span>
+        </div>
+        <div class="route-banner" id="routeBanner">
+          <span>&#9679;</span>
+          <span id="routeBannerText">MDP Chooses: Safe Riverfront Corridor</span>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="mapCanvas"></canvas>
+      </div>
+
+      <!-- Iteration Playback Scrubber -->
+      <div class="iter-bar">
+        <button class="action-btn" id="btnPlayVI" style="padding:4px 10px;">&#9654; Animate VI</button>
+        <button class="action-btn amber" id="btnStepVI" style="padding:4px 9px;">+1 Step</button>
+        <input type="range" id="sliderIter" min="0" max="104" step="1" value="104" style="flex:1;min-width:120px;" />
+        <span class="iter-stats" id="iterLabel">k = 104 / 104</span>
+        <span class="iter-badge" id="polConvBadge">&pi;* Fixed @ k=18</span>
+      </div>
+
+      <!-- Live Swarm Telemetry Bar -->
+      <div class="swarm-bar">
+        <div>
+          <span style="color:#10b981;font-weight:700;">MDP Swarm:</span>
+          <span class="s-stat" id="swarmMdpStat">0 delivered &bull; 0 crashed</span>
+        </div>
+        <div>
+          <span style="color:#f43f5e;font-weight:700;">A* Swarm:</span>
+          <span class="s-stat" id="swarmAstarStat">0 delivered &bull; 0 crashed</span>
+        </div>
+        <label class="speed-ctrl" title="Adjust UAV flight speed live">
+          <span>UAV Speed</span>
+          <input type="range" id="sliderDroneSpeed" min="0.5" max="6.0" step="0.1" value="2.2" />
+          <span class="s-val" id="valDroneSpeed">2.2 c/s</span>
+        </label>
+        <button class="chip" id="btnRunMC" title="Re-run 2,000 Monte Carlo episodes">Re-run 2,000 MC</button>
+      </div>
+
+      <!-- Quantitative Comparison Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-box mdp">
+          <div class="kpi-label">MDP Optimal (&pi;*)</div>
+          <div class="kpi-main" style="color:var(--emerald);" id="kpiMdpDeliv">100.0%</div>
+          <div class="kpi-sub" id="kpiMdpSub">Crash: 0.0% | V*(s0): +30.27</div>
+        </div>
+        <div class="kpi-box astar">
+          <div class="kpi-label">Deterministic A* Replanner</div>
+          <div class="kpi-main" style="color:var(--coral);" id="kpiAstarDeliv">41.2%</div>
+          <div class="kpi-sub" id="kpiAstarSub">Crash: 58.8% | V(s0): -26.07</div>
+        </div>
+        <div class="kpi-box greedy">
+          <div class="kpi-label">Greedy Manhattan</div>
+          <div class="kpi-main" style="color:var(--amber);" id="kpiGreedyDeliv">41.2%</div>
+          <div class="kpi-sub" id="kpiGreedySub">Crash: 58.9% | V(s0): -23.89</div>
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <div class="legend-items">
+          <span class="leg"><span class="leg-dot" style="background:#fde047;"></span>Depot (S)</span>
+          <span class="leg"><span class="leg-dot" style="background:#10b981;"></span>Med Helipad (+100)</span>
+          <span class="leg"><span class="leg-dot" style="background:#ef4444;"></span>HV Hazard (-100)</span>
+          <span class="leg"><span class="leg-dot" style="background:#f59e0b;"></span>Wind Canyon (&sigma;=40%)</span>
+          <span class="leg"><span class="leg-dot" style="background:#334155;border:1px solid #64748b;"></span>Skyscraper (Bounce)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: Transparent Bellman Walkthrough Inspector -->
+  <div class="right-col">
+    <div class="card">
+      <div class="card-title">
+        <span>Transparent Bellman Walkthrough</span>
+        <span class="tag" id="wtCellTag">Cell (3, 4) &bull; WIND</span>
+      </div>
+
+      <div class="formula-box">
+        Q<sub>k+1</sub>(s, a) = &Sigma;<sub>s'</sub> T(s,a,s') [ R(s,a,s') + &gamma; V<sub>k</sub>(s') ]<br/>
+        V<sub>k+1</sub>(s) = max<sub>a</sub> Q<sub>k+1</sub>(s, a)
+      </div>
+
+      <div id="wtInsight" style="font-size:11.5px;color:#fde68a;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:7px;padding:7px 9px;margin-bottom:9px;line-height:1.42;">
+      </div>
+
+      <div id="wtActionsContainer"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================================
+ * Urban UAV Delivery MDP Planner — Exact JS Mirror of Pure-Python Core Engine
+ * Matches uav_mdp/mdp.py & uav_mdp/maps.py equations and tie-breaking exactly.
+ * ========================================================================== */
+
+const ACTIONS = ["N", "E", "S", "W"];
+const ACTION_NAMES = { N: "North", E: "East", S: "South", W: "West" };
+const ACTION_DELTAS = { N: [-1, 0], E: [0, 1], S: [1, 0], W: [0, -1] };
+const PERP_ACTIONS = {
+  N: ["W", "E"],
+  E: ["N", "S"],
+  S: ["E", "W"],
+  W: ["S", "N"],
+};
+
+const PRESET_MAPS = {
+  downtown_canyon: {
+    id: "downtown_canyon",
+    name: "Downtown Wind Canyon",
+    subtitle: "Shortcut Risk vs. Riverfront Safe Corridor",
+    rows: 7, cols: 10,
+    layout: [
+      "..........",
+      ".BBBBBB...",
+      "...BBBB.G.",
+      "..WWWWWW..",
+      "...BXXXB..",
+      ".S.BBBBB..",
+      "...BBBBB..",
+    ],
+    walkthrough: [3, 4],
+    waterRows: [0],
+    labels: [
+      { text: "RIVERFRONT SAFE CORRIDOR", r: 0.18, c: 4.5, color: "rgba(125,211,252,0.72)" },
+      { text: "MIDTOWN TOWERS", r: 1.5, c: 4.0, color: "rgba(148,163,184,0.65)" },
+      { text: "WIND CANYON", r: 3.0, c: 5.0, color: "rgba(253,224,71,0.75)" },
+      { text: "HV POWER LINES", r: 4.38, c: 5.0, color: "rgba(253,164,175,0.85)" },
+    ],
+  },
+  harbor_storm: {
+    id: "harbor_storm",
+    name: "Harbor Bridge Storm",
+    subtitle: "Narrow Stormy Bridge vs. Wide North Span",
+    rows: 7, cols: 10,
+    layout: [
+      "..........",
+      "....WW..G.",
+      "..BBXXBB..",
+      "...WWWW...",
+      "..BXXXXB..",
+      ".S.BBBB...",
+      "..........",
+    ],
+    walkthrough: [3, 3],
+    waterRows: [2, 3, 4],
+    labels: [
+      { text: "NORTH SPAN", r: 0.25, c: 5.0, color: "rgba(125,211,252,0.72)" },
+      { text: "SOUTH STORM BRIDGE", r: 3.0, c: 4.8, color: "rgba(253,224,71,0.75)" },
+      { text: "SQUALL LINE", r: 4.38, c: 4.5, color: "rgba(253,164,175,0.85)" },
+    ],
+  },
+  skyline_maze: {
+    id: "skyline_maze",
+    name: "Midtown Skyline Maze",
+    subtitle: "Dense Urban Canyons & Restricted Tower Airspace",
+    rows: 7, cols: 10,
+    layout: [
+      "........G.",
+      ".BB.BBB...",
+      ".B..WWW.B.",
+      ".B..XXW.B.",
+      "....WWB...",
+      ".S.B....B.",
+      "...B......",
+    ],
+    walkthrough: [2, 4],
+    waterRows: [],
+    labels: [
+      { text: "CROSSWIND PLAZA", r: 2.0, c: 5.0, color: "rgba(253,224,71,0.75)" },
+      { text: "RESTRICTED TOWER", r: 3.38, c: 4.5, color: "rgba(253,164,175,0.85)" },
+    ],
+  },
+};
+
+// State
+let currentMapId = "downtown_canyon";
+let grid = []; // 2D array of chars
+let config = {
+  gamma: 0.95,
+  livingReward: -1.0,
+  goalReward: 100.0,
+  hazardReward: -100.0,
+  calmNoise: 0.10,
+  windNoise: 0.40,
+  windScale: 1.0,
+  theta: 1e-6,
+  maxIter: 500,
+};
+let viewMode = "values"; // values | qvalues | compare | astar
+let paintTool = "inspect";
+let selectedCell = [3, 4];
+let currentIterIdx = 0; // index into viResult.historyV
+let viAnimTimer = null;
+
+// Cached solver outputs
+let mdpData = null;
+let viResult = null;
+let piResult = null;
+let astarPolicy = null;
+let greedyPolicy = null;
+let mcResults = null;
+
+// Live drone animation state
+let drones = [];
+let explosions = [];
+let windParticles = [];
+let swarmStats = { mdpDeliv: 0, mdpCrash: 0, astarDeliv: 0, astarCrash: 0 };
+
+function keyOf(r, c) { return `${r},${c}`; }
+function parseKey(k) { const p = k.split(","); return [parseInt(p[0], 10), parseInt(p[1], 10)]; }
+
+function loadMap(mapId) {
+  currentMapId = mapId;
+  const preset = PRESET_MAPS[mapId];
+  grid = preset.layout.map(row => row.split(""));
+  selectedCell = [...preset.walkthrough];
+  document.getElementById("mapTitle").textContent = preset.name;
+  document.getElementById("mapSubtitle").textContent = preset.subtitle;
+  clearDrones();
+  initWindParticles();
+  recomputeAll(true);
+}
+
+function getRows() { return grid.length; }
+function getCols() { return grid[0].length; }
+function inBounds(r, c) { return r >= 0 && r < getRows() && c >= 0 && c < getCols(); }
+function isPassable(r, c) { return inBounds(r, c) && grid[r][c] !== "B"; }
+function isTerminal(r, c) { return grid[r][c] === "G" || grid[r][c] === "X"; }
+function localNoise(cellType) {
+  const base = cellType === "W" ? config.windNoise : config.calmNoise;
+  return Math.max(0.0, Math.min(0.80, base * config.windScale));
+}
+
+function findStartAndGoals() {
+  let start = [5, 1];
+  const goals = [];
+  for (let r = 0; r < getRows(); r++) {
+    for (let c = 0; c < getCols(); c++) {
+      if (grid[r][c] === "S") start = [r, c];
+      if (grid[r][c] === "G") goals.push([r, c]);
+    }
+  }
+  return { start, goals };
+}
+
+function buildMDP() {
+  const states = [];
+  const nonTerminal = [];
+  const terminals = [];
+  const transitions = {};
+
+  for (let r = 0; r < getRows(); r++) {
+    for (let c = 0; c < getCols(); c++) {
+      if (!isPassable(r, c)) continue;
+      const k = keyOf(r, c);
+      states.push(k);
+      if (isTerminal(r, c)) {
+        terminals.push(k);
+      } else {
+        nonTerminal.push(k);
+      }
+    }
+  }
+
+  function stepFrom(r, c, a) {
+    const [dr, dc] = ACTION_DELTAS[a];
+    const nr = r + dr, nc = c + dc;
+    return isPassable(nr, nc) ? [nr, nc] : [r, c];
+  }
+
+  function rewardOf(nr, nc) {
+    const ct = grid[nr][nc];
+    if (ct === "G") return config.goalReward;
+    if (ct === "X") return config.hazardReward;
+    return config.livingReward;
+  }
+
+  for (const k of nonTerminal) {
+    const [r, c] = parseKey(k);
+    const noise = localNoise(grid[r][c]);
+    const pInt = 1.0 - noise;
+    const pSide = noise / 2.0;
+    transitions[k] = {};
+
+    for (const a of ACTIONS) {
+      const [aL, aR] = PERP_ACTIONS[a];
+      const raw = [
+        [stepFrom(r, c, a), pInt],
+        [stepFrom(r, c, aL), pSide],
+        [stepFrom(r, c, aR), pSide],
+      ];
+      const merged = {};
+      for (const [[nr, nc], prob] of raw) {
+        if (prob <= 0) continue;
+        const nk = keyOf(nr, nc);
+        merged[nk] = (merged[nk] || 0) + prob;
+      }
+      transitions[k][a] = Object.entries(merged).map(([nk, prob]) => {
+        const [nr, nc] = parseKey(nk);
+        return { nextKey: nk, nextCoord: [nr, nc], prob, reward: rewardOf(nr, nc) };
+      });
+    }
+  }
+
+  const { start, goals } = findStartAndGoals();
+  return { states, nonTerminal, terminals, transitions, start, startKey: keyOf(start[0], start[1]), goals };
+}
+
+function qValue(mdp, V, k, a) {
+  let total = 0.0;
+  for (const t of mdp.transitions[k][a]) {
+    total += t.prob * (t.reward + config.gamma * V[t.nextKey]);
+  }
+  return total;
+}
+
+function extractPolicy(mdp, V) {
+  const pol = {};
+  for (const k of mdp.nonTerminal) {
+    let bestA = ACTIONS[0];
+    let bestQ = qValue(mdp, V, k, bestA);
+    for (let i = 1; i < ACTIONS.length; i++) {
+      const a = ACTIONS[i];
+      const q = qValue(mdp, V, k, a);
+      if (q > bestQ + 1e-12) {
+        bestQ = q;
+        bestA = a;
+      }
+    }
+    pol[k] = bestA;
+  }
+  return pol;
+}
+
+function solveValueIteration(mdp) {
+  const t0 = performance.now();
+  let V = {};
+  for (const k of mdp.states) V[k] = 0.0;
+
+  const historyV = [{ ...V }];
+  const historyPol = [];
+  const deltas = [];
+  let totalBackups = 0;
+  let iterations = 0;
+
+  for (let iter = 1; iter <= config.maxIter; iter++) {
+    const Vnext = {};
+    for (const k of mdp.states) Vnext[k] = 0.0;
+    const curPol = {};
+    let maxDelta = 0.0;
+
+    for (const k of mdp.nonTerminal) {
+      let bestA = ACTIONS[0];
+      let bestQ = qValue(mdp, V, k, bestA);
+      for (let i = 1; i < ACTIONS.length; i++) {
+        const a = ACTIONS[i];
+        const q = qValue(mdp, V, k, a);
+        if (q > bestQ + 1e-12) {
+          bestQ = q;
+          bestA = a;
+        }
+      }
+      totalBackups += ACTIONS.length;
+      Vnext[k] = bestQ;
+      curPol[k] = bestA;
+      const diff = Math.abs(bestQ - V[k]);
+      if (diff > maxDelta) maxDelta = diff;
+    }
+
+    V = Vnext;
+    iterations = iter;
+    deltas.push(maxDelta);
+    historyV.push({ ...V });
+    historyPol.push(curPol);
+    if (maxDelta < config.theta) break;
+  }
+
+  const runtimeMs = performance.now() - t0;
+  const finalPolicy = extractPolicy(mdp, V);
+
+  let policyConvergedIter = iterations;
+  for (let idx = 0; idx < historyPol.length; idx++) {
+    const pol = historyPol[idx];
+    let same = true;
+    for (const k of mdp.nonTerminal) {
+      if (pol[k] !== finalPolicy[k]) { same = false; break; }
+    }
+    if (same) { policyConvergedIter = idx + 1; break; }
+  }
+
+  return { values: V, policy: finalPolicy, iterations, policyConvergedIter, totalBackups, deltas, historyV, historyPol, runtimeMs };
+}
+
+function solveLinearSystem(A, b) {
+  const n = b.length;
+  const M = A.map((row, i) => [...row, b[i]]);
+  for (let col = 0; col < n; col++) {
+    let pivotRow = col;
+    for (let r = col + 1; r < n; r++) {
+      if (Math.abs(M[r][col]) > Math.abs(M[pivotRow][col])) pivotRow = r;
+    }
+    if (pivotRow !== col) { const tmp = M[col]; M[col] = M[pivotRow]; M[pivotRow] = tmp; }
+    const pv = M[col][col];
+    for (let r = col + 1; r < n; r++) {
+      const f = M[r][col] / pv;
+      if (f === 0) continue;
+      for (let c = col; c <= n; c++) M[r][c] -= f * M[col][c];
+    }
+  }
+  const x = new Array(n).fill(0);
+  for (let r = n - 1; r >= 0; r--) {
+    let s = M[r][n];
+    for (let c = r + 1; c < n; c++) s -= M[r][c] * x[c];
+    x[r] = s / M[r][r];
+  }
+  return x;
+}
+
+function policyEvalLinear(mdp, policy) {
+  const n = mdp.nonTerminal.length;
+  const idx = {};
+  mdp.nonTerminal.forEach((k, i) => { idx[k] = i; });
+  const A = Array.from({ length: n }, () => new Array(n).fill(0));
+  const b = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    const k = mdp.nonTerminal[i];
+    A[i][i] = 1.0;
+    const a = policy[k];
+    for (const t of mdp.transitions[k][a]) {
+      b[i] += t.prob * t.reward;
+      if (t.nextKey in idx) A[i][idx[t.nextKey]] -= config.gamma * t.prob;
+    }
+  }
+  const sol = solveLinearSystem(A, b);
+  const V = {};
+  for (const k of mdp.states) V[k] = 0.0;
+  for (let i = 0; i < n; i++) V[mdp.nonTerminal[i]] = sol[i];
+  return V;
+}
+
+function solvePolicyIteration(mdp) {
+  const t0 = performance.now();
+  let policy = {};
+  for (const k of mdp.nonTerminal) policy[k] = "N";
+  let V = {};
+  let outerIters = 0;
+  let totalBackups = 0;
+
+  for (let i = 1; i <= config.maxIter; i++) {
+    outerIters = i;
+    V = policyEvalLinear(mdp, policy);
+    totalBackups += mdp.nonTerminal.length;
+    const newPol = extractPolicy(mdp, V);
+    totalBackups += mdp.nonTerminal.length * ACTIONS.length;
+    let changed = 0;
+    for (const k of mdp.nonTerminal) if (newPol[k] !== policy[k]) changed++;
+    policy = newPol;
+    if (changed === 0) break;
+  }
+  const runtimeMs = performance.now() - t0;
+  return { values: V, policy, outerIters, totalBackups, runtimeMs };
+}
+
+function minGoalManhattan(r, c, goals) {
+  let best = Infinity;
+  for (const [gr, gc] of goals) {
+    const d = Math.abs(r - gr) + Math.abs(c - gc);
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+function astarFirstAction(sr, sc, goals, avoidHazards) {
+  const startK = keyOf(sr, sc);
+  const goalSet = new Set(goals.map(([gr, gc]) => keyOf(gr, gc)));
+  if (goalSet.has(startK)) return null;
+  const open = [{ f: minGoalManhattan(sr, sc, goals), g: 0, seq: 0, r: sr, c: sc, k: startK }];
+  let seq = 0;
+  const cameFrom = { [startK]: null };
+  const bestG = { [startK]: 0 };
+  const closed = new Set();
+
+  while (open.length > 0) {
+    let bestIdx = 0;
+    for (let i = 1; i < open.length; i++) {
+      if (open[i].f < open[bestIdx].f || (open[i].f === open[bestIdx].f && open[i].seq < open[bestIdx].seq)) {
+        bestIdx = i;
+      }
+    }
+    const cur = open.splice(bestIdx, 1)[0];
+    if (closed.has(cur.k)) continue;
+    closed.add(cur.k);
+
+    if (goalSet.has(cur.k)) {
+      let nodeK = cur.k;
+      let firstAct = null;
+      while (cameFrom[nodeK]) {
+        firstAct = cameFrom[nodeK].act;
+        nodeK = cameFrom[nodeK].prev;
+      }
+      return firstAct;
+    }
+
+    for (const a of ACTIONS) {
+      const [dr, dc] = ACTION_DELTAS[a];
+      const nr = cur.r + dr, nc = cur.c + dc;
+      if (!isPassable(nr, nc)) continue;
+      if (avoidHazards && grid[nr][nc] === "X") continue;
+      const nk = keyOf(nr, nc);
+      const ng = cur.g + 1;
+      if (ng < (bestG[nk] ?? Infinity)) {
+        bestG[nk] = ng;
+        cameFrom[nk] = { prev: cur.k, act: a };
+        seq++;
+        open.push({ f: ng + minGoalManhattan(nr, nc, goals), g: ng, seq, r: nr, c: nc, k: nk });
+      }
+    }
+  }
+  return null;
+}
+
+function buildBaselines(mdp) {
+  const astar = {};
+  const greedy = {};
+  for (const k of mdp.nonTerminal) {
+    const [r, c] = parseKey(k);
+    astar[k] = astarFirstAction(r, c, mdp.goals, true) || astarFirstAction(r, c, mdp.goals, false) || "N";
+
+    let bestA = "N", bestScore = Infinity;
+    for (const a of ACTIONS) {
+      const [dr, dc] = ACTION_DELTAS[a];
+      const nr = r + dr, nc = c + dc;
+      if (!isPassable(nr, nc)) continue;
+      const pen = grid[nr][nc] === "X" ? 1000 : 0;
+      const sc = minGoalManhattan(nr, nc, mdp.goals) + pen;
+      if (sc < bestScore) { bestScore = sc; bestA = a; }
+    }
+    greedy[k] = bestA;
+  }
+  return { astar, greedy };
+}
+
+// Seeded PRNG (Mulberry32) for deterministic, repeatable 2,000-flight MC evaluation
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function evaluateMonteCarlo(mdp, policy, episodes = 2000, seed = 4801) {
+  const rng = mulberry32(seed);
+  let delivered = 0, crashed = 0, discSum = 0;
+  for (let ep = 0; ep < episodes; ep++) {
+    let k = mdp.startKey;
+    let disc = 1.0, ret = 0.0;
+    for (let step = 0; step < 200; step++) {
+      const [r, c] = parseKey(k);
+      if (isTerminal(r, c)) break;
+      const a = policy[k];
+      const trans = mdp.transitions[k][a];
+      const u = rng();
+      let cum = 0, chosen = trans[trans.length - 1];
+      for (const t of trans) {
+        cum += t.prob;
+        if (u <= cum) { chosen = t; break; }
+      }
+      ret += disc * chosen.reward;
+      disc *= config.gamma;
+      k = chosen.nextKey;
+      const [nr, nc] = chosen.nextCoord;
+      if (grid[nr][nc] === "G") { delivered++; break; }
+      if (grid[nr][nc] === "X") { crashed++; break; }
+    }
+    discSum += ret;
+  }
+  const exactV = policyEvalLinear(mdp, policy);
+  return {
+    deliveryRate: (delivered / episodes) * 100,
+    crashRate: (crashed / episodes) * 100,
+    meanReturn: discSum / episodes,
+    exactV0: exactV[mdp.startKey],
+  };
+}
+
+function traceIntendedPath(mdp, policy) {
+  const path = [mdp.start];
+  const seen = new Set([mdp.startKey]);
+  let [r, c] = mdp.start;
+  for (let i = 0; i < 40; i++) {
+    if (isTerminal(r, c)) break;
+    const k = keyOf(r, c);
+    const a = policy[k];
+    if (!a) break;
+    const [dr, dc] = ACTION_DELTAS[a];
+    const nr = r + dr, nc = c + dc;
+    const nxt = isPassable(nr, nc) ? [nr, nc] : [r, c];
+    path.push(nxt);
+    const nk = keyOf(nxt[0], nxt[1]);
+    if (seen.has(nk)) break;
+    seen.add(nk);
+    r = nxt[0]; c = nxt[1];
+  }
+  return path;
+}
+
+function recomputeAll(resetSliderToEnd = true) {
+  stopVIAnim();
+  mdpData = buildMDP();
+  viResult = solveValueIteration(mdpData);
+  piResult = solvePolicyIteration(mdpData);
+  const bl = buildBaselines(mdpData);
+  astarPolicy = bl.astar;
+  greedyPolicy = bl.greedy;
+
+  const slider = document.getElementById("sliderIter");
+  slider.max = viResult.iterations;
+  if (resetSliderToEnd || currentIterIdx > viResult.iterations) {
+    currentIterIdx = viResult.iterations;
+  }
+  slider.value = currentIterIdx;
+
+  // Ensure selectedCell is passable non-terminal
+  if (!isPassable(selectedCell[0], selectedCell[1]) || isTerminal(selectedCell[0], selectedCell[1])) {
+    selectedCell = [...mdpData.start];
+  }
+
+  runMCAndUpdateUI();
+}
+
+function runMCAndUpdateUI() {
+  mcResults = {
+    mdp: evaluateMonteCarlo(mdpData, viResult.policy, 2000, 4801),
+    astar: evaluateMonteCarlo(mdpData, astarPolicy, 2000, 4801),
+    greedy: evaluateMonteCarlo(mdpData, greedyPolicy, 2000, 4801),
+  };
+  updatePanels();
+}
+
+function updatePanels() {
+  // Iteration bar
+  document.getElementById("iterLabel").textContent = `k = ${currentIterIdx} / ${viResult.iterations}`;
+  document.getElementById("polConvBadge").textContent = `π* Fixed @ k=${viResult.policyConvergedIter}`;
+
+  // Route banner
+  const mdpPath = traceIntendedPath(mdpData, viResult.policy);
+  const entersWind = mdpPath.some(([r, c]) => grid[r][c] === "W");
+  const banner = document.getElementById("routeBanner");
+  const bannerTxt = document.getElementById("routeBannerText");
+  if (entersWind) {
+    banner.classList.add("risky");
+    bannerTxt.textContent = "MDP Chooses: Direct Wind Corridor Shortcut";
+  } else {
+    banner.classList.remove("risky");
+    bannerTxt.textContent = "MDP Chooses: Sheltered Safe Corridor (Zero-Risk Detour)";
+  }
+
+  // KPI cards
+  const fmtSigned = v => (v >= 0 ? `+${v.toFixed(2)}` : v.toFixed(2));
+  document.getElementById("kpiMdpDeliv").textContent = `${mcResults.mdp.deliveryRate.toFixed(1)}%`;
+  document.getElementById("kpiMdpSub").textContent = `Crash: ${mcResults.mdp.crashRate.toFixed(1)}% | V*(s0): ${fmtSigned(mcResults.mdp.exactV0)}`;
+  document.getElementById("kpiAstarDeliv").textContent = `${mcResults.astar.deliveryRate.toFixed(1)}%`;
+  document.getElementById("kpiAstarSub").textContent = `Crash: ${mcResults.astar.crashRate.toFixed(1)}% | V(s0): ${fmtSigned(mcResults.astar.exactV0)}`;
+  document.getElementById("kpiGreedyDeliv").textContent = `${mcResults.greedy.deliveryRate.toFixed(1)}%`;
+  document.getElementById("kpiGreedySub").textContent = `Crash: ${mcResults.greedy.crashRate.toFixed(1)}% | V(s0): ${fmtSigned(mcResults.greedy.exactV0)}`;
+
+  // VI vs PI table
+  let maxDiff = 0;
+  for (const k of mdpData.states) {
+    maxDiff = Math.max(maxDiff, Math.abs(viResult.values[k] - piResult.values[k]));
+  }
+  document.getElementById("viPiBadge").textContent = `max|ΔV|=${maxDiff.toExponential(1)}`;
+  document.getElementById("algoTableBody").innerHTML = `
+    <tr>
+      <td>Value Iteration</td>
+      <td>${viResult.iterations}</td>
+      <td>${viResult.totalBackups.toLocaleString()}</td>
+      <td>${viResult.runtimeMs.toFixed(1)}ms</td>
+    </tr>
+    <tr>
+      <td style="color:#6ee7b7;">Policy Iter (Lin)</td>
+      <td style="color:#6ee7b7;">${piResult.outerIters}</td>
+      <td style="color:#6ee7b7;">${piResult.totalBackups.toLocaleString()}</td>
+      <td style="color:#6ee7b7;">${piResult.runtimeMs.toFixed(1)}ms</td>
+    </tr>
+  `;
+
+  drawConvergenceChart();
+  updateWalkthroughPanel();
+}
+
+function drawConvergenceChart() {
+  const cv = document.getElementById("convCanvas");
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const deltas = viResult.deltas;
+  if (!deltas.length) return;
+
+  const pad = { l: 26, r: 8, t: 10, b: 16 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  // Grid lines
+  ctx.strokeStyle = "rgba(148,163,184,0.14)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 3; i++) {
+    const y = pad.t + (ph * i) / 3;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+  }
+
+  const minLog = -6, maxLog = 2.2;
+  const xOf = idx => pad.l + (idx / Math.max(1, deltas.length - 1)) * pw;
+  const yOf = val => {
+    const lg = Math.max(minLog, Math.min(maxLog, Math.log10(Math.max(1e-7, val))));
+    return pad.t + (1 - (lg - minLog) / (maxLog - minLog)) * ph;
+  };
+
+  // Shaded gap between policy convergence and value convergence
+  const xPol = xOf(viResult.policyConvergedIter - 1);
+  ctx.fillStyle = "rgba(245, 158, 11, 0.12)";
+  ctx.fillRect(xPol, pad.t, W - pad.r - xPol, ph);
+
+  // Policy converged vertical line
+  ctx.strokeStyle = "#10b981";
+  ctx.setLineDash([3, 3]);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(xPol, pad.t); ctx.lineTo(xPol, pad.t + ph); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Residual curve
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  deltas.forEach((d, i) => {
+    const x = xOf(i), y = yOf(d);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Current iteration cursor
+  if (currentIterIdx > 0) {
+    const xc = xOf(currentIterIdx - 1);
+    const yc = yOf(deltas[currentIterIdx - 1]);
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath(); ctx.arc(xc, yc, 3.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Axis labels
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "9px ui-monospace, monospace";
+  ctx.fillText("1e2", 3, pad.t + 6);
+  ctx.fillText("1e-6", 1, pad.t + ph + 2);
+  ctx.fillText(`k=1`, pad.l, H - 3);
+  ctx.fillText(`k=${deltas.length}`, W - 36, H - 3);
+}
+
+function updateWalkthroughPanel() {
+  const [r, c] = selectedCell;
+  const k = keyOf(r, c);
+  const ct = grid[r][c];
+  const noise = localNoise(ct);
+  const typeLabel = ct === "W" ? "WIND CANYON" : ct === "S" ? "DEPOT" : "CALM";
+  document.getElementById("wtCellTag").textContent = `Cell (${r},${c}) • ${typeLabel} (σ=${(noise*100).toFixed(0)}%)`;
+
+  // Use V at currentIterIdx (for k>0, show Bellman backup from V_{k-1} -> V_k so it's exact!)
+  const prevIdx = Math.max(0, currentIterIdx === viResult.iterations ? currentIterIdx : currentIterIdx - 1);
+  const Vref = viResult.historyV[prevIdx];
+
+  const rows = [];
+  let bestA = ACTIONS[0], bestQ = -Infinity;
+  for (const a of ACTIONS) {
+    let q = 0;
+    const terms = [];
+    for (const t of mdpData.transitions[k][a]) {
+      const vn = Vref[t.nextKey];
+      const contrib = t.prob * (t.reward + config.gamma * vn);
+      q += contrib;
+      terms.push({ ...t, vn, contrib, bounced: t.nextKey === k });
+    }
+    rows.push({ a, q, terms });
+    if (q > bestQ + 1e-12) { bestQ = q; bestA = a; }
+  }
+
+  // Contextual insight callout
+  const insightEl = document.getElementById("wtInsight");
+  const astarAct = astarPolicy[k];
+  const bestRow = rows.find(x => x.a === bestA);
+  const hasBounceBest = bestRow && bestRow.terms.some(t => t.bounced && t.prob >= 0.45);
+  if (hasBounceBest) {
+    insightEl.innerHTML = `<strong>Emergent Safety Insight (CS188 Wall-Bounce!):</strong> Aiming <strong>${ACTION_NAMES[bestA]}</strong> deliberately bounces off the skyscraper wall so perpendicular gusts blow safely sideways with <strong>0% hazard risk</strong>, beating A*'s choice (${ACTION_NAMES[astarAct]})!`;
+  } else if (bestA !== astarAct) {
+    insightEl.innerHTML = `<strong>MDP vs. A* Disagreement:</strong> Deterministic A* chooses <strong>${ACTION_NAMES[astarAct]}</strong> (shortest steps), while MDP chooses <strong>${ACTION_NAMES[bestA]}</strong> (Q*=${bestQ.toFixed(2)}) to maximize expected utility under ${(noise*100).toFixed(0)}% wind drift.`;
+  } else {
+    insightEl.innerHTML = `<strong>Optimal Action &pi;*(${r},${c}) = ${ACTION_NAMES[bestA]}:</strong> Yields V*(s) = <strong>${bestQ.toFixed(4)}</strong> (agrees with A* at this cell).`;
+  }
+
+  let html = "";
+  for (const row of rows) {
+    const isBest = row.a === bestA;
+    html += `<div class="wt-action ${isBest ? "best" : ""}">`;
+    html += `<div class="wt-act-head">
+      <span>${row.a} (${ACTION_NAMES[row.a]}) ${isBest ? '<span style="color:#6ee7b7;font-size:10.5px;">&#9733; OPTIMAL &pi;*</span>' : ""}</span>
+      <span style="font-family:ui-monospace,monospace;color:${isBest ? "#6ee7b7" : "#cbd5e1"};">Q = ${row.q.toFixed(4)}</span>
+    </div>`;
+    for (const t of row.terms) {
+      const [nr, nc] = t.nextCoord;
+      const nct = grid[nr][nc];
+      let badge = "";
+      if (t.bounced) badge = `<span class="bounce">[BOUNCE]</span>`;
+      else if (nct === "X") badge = `<span class="neg">[HAZARD]</span>`;
+      else if (nct === "G") badge = `<span class="pos">[GOAL]</span>`;
+      const cClass = t.contrib < -1 ? "neg" : t.contrib > 10 ? "pos" : "";
+      html += `<div class="wt-term">
+        <span>s'=(${nr},${nc}) ${badge} ${t.prob.toFixed(2)}&times;(${t.reward.toFixed(1)}+${config.gamma.toFixed(2)}&times;${t.vn.toFixed(2)})</span>
+        <span class="${cClass}">${t.contrib >= 0 ? "+" : ""}${t.contrib.toFixed(3)}</span>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  document.getElementById("wtActionsContainer").innerHTML = html;
+}
+
+/* ============================================================================
+ * TACTICAL CITY-MAP CANVAS RENDERER + ANIMATED WIND & SWARM UAV SIMULATOR
+ * ========================================================================== */
+
+function initWindParticles() {
+  windParticles = [];
+  for (let i = 0; i < 65; i++) {
+    windParticles.push({
+      rx: Math.random(),
+      ry: Math.random(),
+      len: 14 + Math.random() * 24,
+      speed: 0.35 + Math.random() * 0.65,
+      phase: Math.random() * Math.PI * 2,
+    });
+  }
+}
+
+function clearDrones() {
+  drones = [];
+  explosions = [];
+  swarmStats = { mdpDeliv: 0, mdpCrash: 0, astarDeliv: 0, astarCrash: 0 };
+  updateSwarmBar();
+}
+
+function updateSwarmBar() {
+  document.getElementById("swarmMdpStat").textContent =
+    `${swarmStats.mdpDeliv} delivered • ${swarmStats.mdpCrash} crashed`;
+  document.getElementById("swarmAstarStat").textContent =
+    `${swarmStats.astarDeliv} delivered • ${swarmStats.astarCrash} crashed`;
+}
+
+let droneSpeed = 2.2; // cells per second (adjustable live via UI slider)
+
+function launchSwarm(countPerType) {
+  clearDrones();
+  const [sr, sc] = mdpData.start;
+  const stagger = 0.48 / Math.max(0.5, droneSpeed);
+  for (let i = 0; i < countPerType; i++) {
+    drones.push(createDrone("mdp", sr, sc, i * stagger));
+    drones.push(createDrone("astar", sr, sc, i * stagger + stagger * 0.35));
+  }
+}
+
+function createDrone(type, r, c, delay) {
+  return {
+    type,
+    r, c,
+    fromR: r, fromC: c,
+    toR: r, toC: c,
+    progress: 1.0,
+    delay,
+    alive: true,
+    finished: false,
+    steps: 0,
+    trail: [{ r, c }],
+    jitterX: (Math.random() - 0.5) * 0.16,
+    jitterY: (Math.random() - 0.5) * 0.16,
+    gustFlash: 0,
+  };
+}
+
+function stepDrones(dt) {
+  const stepSpeed = droneSpeed; // cells per second (live adjustable)
+  for (const d of drones) {
+    if (!d.alive || d.finished) continue;
+    if (d.delay > 0) { d.delay -= dt; continue; }
+    if (d.gustFlash > 0) d.gustFlash = Math.max(0, d.gustFlash - dt * 2.5);
+
+    d.progress += dt * stepSpeed;
+    if (d.progress >= 1.0) {
+      d.r = d.toR; d.c = d.toC;
+      d.fromR = d.r; d.fromC = d.c;
+      d.trail.push({ r: d.r, c: d.c });
+      if (d.trail.length > 26) d.trail.shift();
+
+      const ct = grid[d.r][d.c];
+      if (ct === "G") {
+        d.finished = true;
+        if (d.type === "mdp") swarmStats.mdpDeliv++; else swarmStats.astarDeliv++;
+        explosions.push({ r: d.r, c: d.c, age: 0, color: "#10b981", maxAge: 0.65 });
+        updateSwarmBar();
+        continue;
+      }
+      if (ct === "X") {
+        d.alive = false;
+        if (d.type === "mdp") swarmStats.mdpCrash++; else swarmStats.astarCrash++;
+        explosions.push({ r: d.r, c: d.c, age: 0, color: "#f43f5e", maxAge: 0.85 });
+        updateSwarmBar();
+        continue;
+      }
+      if (d.steps >= 140) {
+        d.finished = true;
+        continue;
+      }
+
+      // Sample next transition under true stochastic wind dynamics
+      const k = keyOf(d.r, d.c);
+      const pol = d.type === "mdp" ? viResult.policy : astarPolicy;
+      const a = pol[k];
+      const trans = mdpData.transitions[k][a];
+      const u = Math.random();
+      let cum = 0, chosen = trans[trans.length - 1];
+      for (const t of trans) {
+        cum += t.prob;
+        if (u <= cum) { chosen = t; break; }
+      }
+      // Detect perpendicular wind gust slip
+      const [dr, dc] = ACTION_DELTAS[a];
+      const intendedR = isPassable(d.r + dr, d.c + dc) ? d.r + dr : d.r;
+      const intendedC = isPassable(d.r + dr, d.c + dc) ? d.c + dc : d.c;
+      if (chosen.nextCoord[0] !== intendedR || chosen.nextCoord[1] !== intendedC) {
+        d.gustFlash = 1.0;
+      }
+
+      d.toR = chosen.nextCoord[0];
+      d.toC = chosen.nextCoord[1];
+      d.progress = 0.0;
+      d.steps++;
+    }
+  }
+
+  for (let i = explosions.length - 1; i >= 0; i--) {
+    explosions[i].age += dt;
+    if (explosions[i].age >= explosions[i].maxAge) explosions.splice(i, 1);
+  }
+}
+
+function heatColor(norm) {
+  // Smooth tactical slate-teal-emerald-cyan gradient for values
+  const t = Math.max(0, Math.min(1, norm));
+  const r = Math.round(15 + 10 * t);
+  const g = Math.round(35 + 150 * t);
+  const b = Math.round(68 + 115 * t);
+  return `rgba(${r}, ${g}, ${b}, 0.56)`;
+}
+
+function qHeatColor(norm) {
+  const t = Math.max(0, Math.min(1, norm));
+  if (t < 0.5) {
+    const u = t * 2;
+    const r = Math.round(215 - 170 * u);
+    const g = Math.round(45 + 75 * u);
+    const b = Math.round(65 + 45 * u);
+    return `rgba(${r}, ${g}, ${b}, 0.72)`;
+  } else {
+    const u = (t - 0.5) * 2;
+    const r = Math.round(45 - 29 * u);
+    const g = Math.round(120 + 75 * u);
+    const b = Math.round(110 + 35 * u);
+    return `rgba(${r}, ${g}, ${b}, 0.78)`;
+  }
+}
+
+function renderMap(nowSec) {
+  const canvas = document.getElementById("mapCanvas");
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = Math.round(rect.width * dpr);
+  const ch = Math.round(rect.height * dpr);
+  if (canvas.width !== cw || canvas.height !== ch) {
+    canvas.width = cw; canvas.height = ch;
+  }
+
+  const ctx = canvas.getContext("2d");
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  const W = rect.width, H = rect.height;
+  const rows = getRows(), cols = getCols();
+  const cellW = W / cols, cellH = H / rows;
+
+  // 1. Urban tactical basemap background
+  ctx.fillStyle = "#0b1426";
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle waterfront / river texture on map waterRows
+  const preset = PRESET_MAPS[currentMapId];
+  if (preset.waterRows && preset.waterRows.length) {
+    for (const wr of preset.waterRows) {
+      const grad = ctx.createLinearGradient(0, wr * cellH, W, (wr + 1) * cellH);
+      grad.addColorStop(0, "rgba(14, 116, 144, 0.24)");
+      grad.addColorStop(0.5, "rgba(6, 182, 212, 0.16)");
+      grad.addColorStop(1, "rgba(14, 116, 144, 0.24)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, wr * cellH, W, cellH);
+
+      // Gentle animated water shimmer lines
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.14)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 6; i++) {
+        const sx = ((i * 170 + nowSec * 22) % (W + 80)) - 40;
+        const sy = wr * cellH + (0.25 + (i % 3) * 0.25) * cellH;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 38, sy); ctx.stroke();
+      }
+    }
+  }
+
+  // City road avenue grid lines & subtle dashed centerlines
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.13)";
+  ctx.lineWidth = 1;
+  for (let c = 0; c <= cols; c++) {
+    ctx.beginPath(); ctx.moveTo(c * cellW, 0); ctx.lineTo(c * cellW, H); ctx.stroke();
+  }
+  for (let r = 0; r <= rows; r++) {
+    ctx.beginPath(); ctx.moveTo(0, r * cellH); ctx.lineTo(W, r * cellH); ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.07)";
+  ctx.setLineDash([4, 6]);
+  for (let r = 0; r < rows; r++) {
+    ctx.beginPath(); ctx.moveTo(0, (r + 0.5) * cellH); ctx.lineTo(W, (r + 0.5) * cellH); ctx.stroke();
+  }
+  for (let c = 0; c < cols; c++) {
+    ctx.beginPath(); ctx.moveTo((c + 0.5) * cellW, 0); ctx.lineTo((c + 0.5) * cellW, H); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Current V & Policy snapshot for chosen iteration k
+  const Vcur = viResult.historyV[currentIterIdx];
+  const polCur = currentIterIdx === 0 ? viResult.policy : viResult.historyPol[currentIterIdx - 1];
+  let vmin = Infinity, vmax = -Infinity;
+  for (const k of mdpData.nonTerminal) {
+    if (Vcur[k] < vmin) vmin = Vcur[k];
+    if (Vcur[k] > vmax) vmax = Vcur[k];
+  }
+  if (!isFinite(vmin) || vmax - vmin < 1e-6) { vmin = 0; vmax = 100; }
+
+  // 2. Render each city cell
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = c * cellW, y = r * cellH;
+      const ct = grid[r][c];
+      const k = keyOf(r, c);
+
+      if (ct === "B") {
+        // 3D Extruded Skyscraper Block
+        ctx.fillStyle = "rgba(2, 6, 23, 0.72)";
+        ctx.fillRect(x + 6, y + 6, cellW - 4, cellH - 4); // drop shadow
+        const bGrad = ctx.createLinearGradient(x, y, x + cellW, y + cellH);
+        bGrad.addColorStop(0, "#334155");
+        bGrad.addColorStop(1, "#1e293b");
+        ctx.fillStyle = bGrad;
+        ctx.fillRect(x + 3, y + 3, cellW - 6, cellH - 6);
+        // Rooftop architectural inset + rim light
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(x + 3.5, y + 3.5, cellW - 7, cellH - 7);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+        ctx.fillRect(x + cellW * 0.2, y + cellH * 0.2, cellW * 0.6, cellH * 0.6);
+        // Aviation red corner beacon
+        const blink = 0.45 + 0.55 * Math.sin(nowSec * 3.5 + r + c);
+        ctx.fillStyle = `rgba(244, 63, 94, ${blink.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(x + cellW - 9, y + 9, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(148, 163, 184, 0.58)";
+        ctx.font = `700 ${Math.max(8, cellW * 0.12)}px sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("TOWER", x + cellW / 2, y + cellH / 2);
+        continue;
+      }
+
+      if (ct === "G") {
+        // Hospital Helipad (+100)
+        const gGrad = ctx.createRadialGradient(x + cellW/2, y + cellH/2, 4, x + cellW/2, y + cellH/2, cellW*0.55);
+        gGrad.addColorStop(0, "#10b981");
+        gGrad.addColorStop(1, "#065f46");
+        ctx.fillStyle = gGrad;
+        ctx.fillRect(x + 2, y + 2, cellW - 4, cellH - 4);
+        // Pulsing beacon ring
+        const pulse = (nowSec * 0.9) % 1;
+        ctx.strokeStyle = `rgba(167, 243, 208, ${(1 - pulse) * 0.8})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x + cellW/2, y + cellH/2, cellW * (0.2 + 0.26 * pulse), 0, Math.PI * 2);
+        ctx.stroke();
+        // Helipad circle + H
+        ctx.strokeStyle = "#ecfdf5"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(x + cellW/2, y + cellH/2 - 3, cellW * 0.24, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `800 ${Math.max(11, cellW * 0.22)}px sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("H", x + cellW/2, y + cellH/2 - 2);
+        ctx.font = `700 ${Math.max(9, cellW * 0.14)}px ui-monospace, monospace`;
+        ctx.fillStyle = "#d1fae5";
+        ctx.fillText("+100", x + cellW/2, y + cellH - 10);
+        continue;
+      }
+
+      if (ct === "X") {
+        // High-Voltage Power-Line / Storm Hazard (-100)
+        const hPulse = 0.72 + 0.22 * Math.sin(nowSec * 4.5 + c);
+        ctx.fillStyle = `rgba(185, 28, 28, ${hPulse.toFixed(2)})`;
+        ctx.fillRect(x + 2, y + 2, cellW - 4, cellH - 4);
+        // Caution diagonal stripes
+        ctx.save();
+        ctx.beginPath(); ctx.rect(x + 2, y + 2, cellW - 4, cellH - 4); ctx.clip();
+        ctx.strokeStyle = "rgba(254, 202, 202, 0.18)";
+        ctx.lineWidth = 5;
+        for (let d = -cellH; d < cellW + cellH; d += 14) {
+          ctx.beginPath(); ctx.moveTo(x + d, y); ctx.lineTo(x + d - cellH, y + cellH); ctx.stroke();
+        }
+        ctx.restore();
+        ctx.strokeStyle = "#fca5a5"; ctx.lineWidth = 1.4;
+        ctx.strokeRect(x + 2.5, y + 2.5, cellW - 5, cellH - 5);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `800 ${Math.max(11, cellW * 0.20)}px sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("⚡", x + cellW/2, y + cellH/2 - 6);
+        ctx.font = `700 ${Math.max(9, cellW * 0.14)}px ui-monospace, monospace`;
+        ctx.fillText("-100", x + cellW/2, y + cellH - 10);
+        continue;
+      }
+
+      // Non-terminal flyable cell rendering by viewMode
+      if (viewMode === "qvalues") {
+        // CS188 / Lec 6 Slide 21: 4 Q-value triangles!
+        const cx = x + cellW / 2, cy = y + cellH / 2;
+        const qvals = {};
+        let bestA = "N", bestQ = -Infinity;
+        for (const a of ACTIONS) {
+          qvals[a] = qValue(mdpData, Vcur, k, a);
+          if (qvals[a] > bestQ + 1e-12) { bestQ = qvals[a]; bestA = a; }
+        }
+        const tris = {
+          N: [[x+2, y+2], [x+cellW-2, y+2], [cx, cy]],
+          E: [[x+cellW-2, y+2], [x+cellW-2, y+cellH-2], [cx, cy]],
+          S: [[x+cellW-2, y+cellH-2], [x+2, y+cellH-2], [cx, cy]],
+          W: [[x+2, y+cellH-2], [x+2, y+2], [cx, cy]],
+        };
+        const tPos = {
+          N: [cx, y + cellH * 0.21],
+          E: [x + cellW * 0.78, cy],
+          S: [cx, y + cellH * 0.81],
+          W: [x + cellW * 0.22, cy],
+        };
+        for (const a of ACTIONS) {
+          const pts = tris[a];
+          const norm = (qvals[a] - (-50)) / 145;
+          ctx.fillStyle = qHeatColor(norm);
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          ctx.lineTo(pts[1][0], pts[1][1]);
+          ctx.lineTo(pts[2][0], pts[2][1]);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = a === bestA ? "#fde047" : "rgba(15,23,42,0.75)";
+          ctx.lineWidth = a === bestA ? 1.8 : 0.8;
+          ctx.stroke();
+
+          ctx.fillStyle = a === bestA ? "#fef9c3" : "#e2e8f0";
+          ctx.font = `700 ${Math.max(8, cellW * 0.125)}px ui-monospace, monospace`;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(qvals[a].toFixed(0), tPos[a][0], tPos[a][1]);
+        }
+      } else {
+        // Value heatmap or subtle tactical fill
+        if (viewMode === "values") {
+          const norm = (Vcur[k] - vmin) / Math.max(1e-6, vmax - vmin);
+          ctx.fillStyle = heatColor(norm);
+          ctx.fillRect(x + 1.5, y + 1.5, cellW - 3, cellH - 3);
+        }
+        // Wind canyon amber border + gust glow
+        if (ct === "W") {
+          ctx.fillStyle = `rgba(245, 158, 11, ${(0.08 + 0.10 * Math.min(1, config.windScale)).toFixed(2)})`;
+          ctx.fillRect(x + 1.5, y + 1.5, cellW - 3, cellH - 3);
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.75)";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x + 2, y + 2, cellW - 4, cellH - 4);
+        }
+
+        // Start Depot marker
+        if (ct === "S") {
+          ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2;
+          ctx.strokeRect(x + 3, y + 3, cellW - 6, cellH - 6);
+          ctx.fillStyle = "#fde047";
+          ctx.font = `800 ${Math.max(8, cellW * 0.13)}px sans-serif`;
+          ctx.textAlign = "center"; ctx.textBaseline = "top";
+          ctx.fillText("DEPOT", x + cellW/2, y + 5);
+        }
+
+        // Policy Arrow
+        const polToShow = viewMode === "astar" ? astarPolicy : polCur;
+        const act = polToShow[k];
+        if (act) {
+          drawPolicyArrow(
+            ctx,
+            x + cellW / 2,
+            y + cellH / 2 - (viewMode === "values" ? 4 : 0),
+            act,
+            Math.min(cellW, cellH) * 0.25,
+            viewMode === "astar" ? "#fda4af" : "#f8fafc"
+          );
+        }
+
+        // Value readout
+        if (viewMode === "values") {
+          ctx.fillStyle = "#e2e8f0";
+          ctx.font = `700 ${Math.max(9, cellW * 0.145)}px ui-monospace, monospace`;
+          ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+          ctx.fillText(Vcur[k].toFixed(1), x + cellW / 2, y + cellH - 5);
+        }
+      }
+    }
+  }
+
+  // 3. Animated wind-tunnel streamlines across 'W' cells
+  if (config.windScale > 0.01) {
+    const wCells = [];
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++)
+        if (grid[r][c] === "W") wCells.push([r, c]);
+
+    if (wCells.length > 0) {
+      ctx.save();
+      ctx.beginPath();
+      for (const [r, c] of wCells) ctx.rect(c * cellW + 2, r * cellH + 2, cellW - 4, cellH - 4);
+      ctx.clip();
+
+      ctx.strokeStyle = `rgba(253, 224, 71, ${(0.28 + 0.35 * Math.min(1, config.windScale)).toFixed(2)})`;
+      ctx.lineWidth = 1.6;
+      for (const p of windParticles) {
+        const px = ((p.rx * W + nowSec * 75 * p.speed * config.windScale) % (W + 40)) - 20;
+        const py = p.ry * H + Math.sin(nowSec * 4 + p.phase) * 5;
+        ctx.beginPath();
+        ctx.moveTo(px - p.len, py);
+        ctx.quadraticCurveTo(px - p.len * 0.5, py - 4, px, py);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  // 4. Intended Trajectory Overlays (MDP emerald vs A* dashed coral)
+  if (viewMode === "compare" || viewMode === "values") {
+    if (viewMode === "compare") {
+      drawRouteLine(ctx, traceIntendedPath(mdpData, astarPolicy), cellW, cellH, "#f43f5e", true, 3.2, 4);
+    }
+    drawRouteLine(ctx, traceIntendedPath(mdpData, polCur), cellW, cellH, "#10b981", false, 3.8, -3);
+  } else if (viewMode === "astar") {
+    drawRouteLine(ctx, traceIntendedPath(mdpData, astarPolicy), cellW, cellH, "#f43f5e", true, 3.6, 0);
+  }
+
+  // 5. District Map Labels
+  if (preset.labels) {
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `700 ${Math.max(8, cellW * 0.115)}px sans-serif`;
+    for (const lb of preset.labels) {
+      ctx.fillStyle = lb.color;
+      ctx.fillText(lb.text, (lb.c + 0.5) * cellW, (lb.r + 0.5) * cellH);
+    }
+  }
+
+  // 6. Selected cell highlight ring (for Transparent Bellman Inspector)
+  if (selectedCell) {
+    const [sr, sc] = selectedCell;
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 2.8;
+    ctx.setLineDash([5, 3]);
+    ctx.strokeRect(sc * cellW + 2, sr * cellH + 2, cellW - 4, cellH - 4);
+    ctx.setLineDash([]);
+  }
+
+  // 7. Explosions / delivery rings
+  for (const ex of explosions) {
+    const t = ex.age / ex.maxAge;
+    const cx = (ex.c + 0.5) * cellW, cy = (ex.r + 0.5) * cellH;
+    ctx.strokeStyle = ex.color;
+    ctx.globalAlpha = 1 - t;
+    ctx.lineWidth = 3 * (1 - t);
+    ctx.beginPath();
+    ctx.arc(cx, cy, cellW * (0.15 + 0.45 * t), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // 8. Live Flying UAV Drones & Glowing Trails
+  for (const d of drones) {
+    if (!d.alive || d.delay > 0) continue;
+    const col = d.type === "mdp" ? "#10b981" : "#f43f5e";
+    const frac = Math.min(1, d.progress);
+    const dr = d.fromR + (d.toR - d.fromR) * frac + d.jitterY;
+    const dc = d.fromC + (d.toC - d.fromC) * frac + d.jitterX;
+    const px = (dc + 0.5) * cellW, py = (dr + 0.5) * cellH;
+
+    // Glowing flight trail
+    if (d.trail.length > 1) {
+      ctx.strokeStyle = d.type === "mdp" ? "rgba(16,185,129,0.42)" : "rgba(244,63,94,0.42)";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      d.trail.forEach((pt, idx) => {
+        const tx = (pt.c + 0.5 + d.jitterX) * cellW;
+        const ty = (pt.r + 0.5 + d.jitterY) * cellH;
+        if (idx === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+      });
+      ctx.lineTo(px, py);
+      ctx.stroke();
+    }
+
+    // Quadcopter icon
+    ctx.save();
+    ctx.translate(px, py);
+    if (d.gustFlash > 0) {
+      ctx.strokeStyle = `rgba(253,224,71,${d.gustFlash.toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-6, -6); ctx.lineTo(6, 6); ctx.moveTo(6, -6); ctx.lineTo(-6, 6); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function drawPolicyArrow(ctx, cx, cy, act, len, color) {
+  const [dr, dc] = ACTION_DELTAS[act];
+  const dx = dc * len, dy = dr * len;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2.1;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(cx - dx * 0.55, cy - dy * 0.55);
+  ctx.lineTo(cx + dx * 0.75, cy + dy * 0.75);
+  ctx.stroke();
+
+  const angle = Math.atan2(dy, dx);
+  const head = Math.max(5.5, len * 0.48);
+  ctx.beginPath();
+  ctx.moveTo(cx + dx * 0.85, cy + dy * 0.85);
+  ctx.lineTo(cx + dx * 0.85 - head * Math.cos(angle - 0.52), cy + dy * 0.85 - head * Math.sin(angle - 0.52));
+  ctx.lineTo(cx + dx * 0.85 - head * Math.cos(angle + 0.52), cy + dy * 0.85 - head * Math.sin(angle + 0.52));
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawRouteLine(ctx, path, cellW, cellH, color, dashed, width, offsetPx) {
+  if (!path || path.length < 2) return;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 8;
+  if (dashed) ctx.setLineDash([8, 6]);
+  ctx.beginPath();
+  path.forEach(([r, c], idx) => {
+    const x = (c + 0.5) * cellW + offsetPx;
+    const y = (r + 0.5) * cellH + offsetPx;
+    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* ============================================================================
+ * UI EVENT WIRING & ANIMATION LOOP
+ * ========================================================================== */
+
+function stopVIAnim() {
+  if (viAnimTimer) {
+    clearInterval(viAnimTimer);
+    viAnimTimer = null;
+    document.getElementById("btnPlayVI").innerHTML = "&#9654; Animate VI";
+  }
+}
+
+document.getElementById("btnPlayVI").addEventListener("click", () => {
+  if (viAnimTimer) { stopVIAnim(); return; }
+  if (currentIterIdx >= viResult.iterations) currentIterIdx = 0;
+  document.getElementById("btnPlayVI").innerHTML = "&#10074;&#10074; Pause";
+  viAnimTimer = setInterval(() => {
+    currentIterIdx++;
+    if (currentIterIdx >= viResult.iterations) {
+      currentIterIdx = viResult.iterations;
+      stopVIAnim();
+    }
+    document.getElementById("sliderIter").value = currentIterIdx;
+    updatePanels();
+  }, 110);
+});
+
+document.getElementById("btnStepVI").addEventListener("click", () => {
+  stopVIAnim();
+  currentIterIdx = (currentIterIdx + 1) % (viResult.iterations + 1);
+  document.getElementById("sliderIter").value = currentIterIdx;
+  updatePanels();
+});
+
+document.getElementById("sliderIter").addEventListener("input", e => {
+  stopVIAnim();
+  currentIterIdx = parseInt(e.target.value, 10);
+  updatePanels();
+});
+
+// Map Selector
+document.querySelectorAll("#mapSelector .pill-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#mapSelector .pill-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    loadMap(btn.dataset.map);
+  });
+});
+
+// View Mode Selector
+document.querySelectorAll("#viewSelector .pill-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#viewSelector .pill-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    viewMode = btn.dataset.view;
+  });
+});
+
+// Paint Tools
+document.querySelectorAll("#paintTools .paint-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (btn.dataset.tool === "reset") {
+      loadMap(currentMapId);
+      return;
+    }
+    document.querySelectorAll("#paintTools .paint-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    paintTool = btn.dataset.tool;
+  });
+});
+
+// Canvas click -> Inspect cell or paint tile
+document.getElementById("mapCanvas").addEventListener("click", e => {
+  const rect = e.target.getBoundingClientRect();
+  const c = Math.floor(((e.clientX - rect.left) / rect.width) * getCols());
+  const r = Math.floor(((e.clientY - rect.top) / rect.height) * getRows());
+  if (!inBounds(r, c)) return;
+
+  if (paintTool === "inspect") {
+    if (isPassable(r, c) && !isTerminal(r, c)) {
+      selectedCell = [r, c];
+      updateWalkthroughPanel();
+    }
+  } else {
+    if (grid[r][c] === "S" || grid[r][c] === "G") return; // protect Start & Goal
+    grid[r][c] = paintTool;
+    recomputeAll(true);
+  }
+});
+
+// Sliders
+function syncSliderLabels() {
+  const cn = Math.round(localNoise("W") * 100);
+  document.getElementById("valWind").textContent = `${config.windScale.toFixed(2)}× (${cn}% Canyon)`;
+  document.getElementById("valLiving").textContent = config.livingReward.toFixed(1);
+  document.getElementById("valGamma").textContent = config.gamma.toFixed(2);
+  syncPresetHighlight();
+}
+
+function syncPresetHighlight() {
+  const presets = [
+    { id: "preDefault", ws: 1.0, lr: -1.0, gm: 0.95 },
+    { id: "preCalm", ws: 0.0, lr: -1.0, gm: 0.95 },
+    { id: "preMidBat", ws: 1.0, lr: -12.0, gm: 0.95 },
+    { id: "preCritBat", ws: 1.0, lr: -22.0, gm: 0.95 },
+  ];
+  for (const p of presets) {
+    const match =
+      Math.abs(config.windScale - p.ws) < 1e-6 &&
+      Math.abs(config.livingReward - p.lr) < 1e-6 &&
+      Math.abs(config.gamma - p.gm) < 1e-6;
+    document.getElementById(p.id).classList.toggle("active", match);
+  }
+}
+
+document.getElementById("sliderWind").addEventListener("input", e => {
+  config.windScale = parseFloat(e.target.value);
+  syncSliderLabels();
+  recomputeAll(true);
+});
+document.getElementById("sliderLiving").addEventListener("input", e => {
+  config.livingReward = parseFloat(e.target.value);
+  syncSliderLabels();
+  recomputeAll(true);
+});
+document.getElementById("sliderGamma").addEventListener("input", e => {
+  config.gamma = parseFloat(e.target.value);
+  syncSliderLabels();
+  recomputeAll(true);
+});
+
+// Demo phase-transition presets
+function applyPreset(ws, lr, gm) {
+  config.windScale = ws; config.livingReward = lr; config.gamma = gm;
+  document.getElementById("sliderWind").value = ws;
+  document.getElementById("sliderLiving").value = lr;
+  document.getElementById("sliderGamma").value = gm;
+  syncSliderLabels();
+  recomputeAll(true);
+}
+document.getElementById("preDefault").addEventListener("click", () => applyPreset(1.0, -1.0, 0.95));
+document.getElementById("preCalm").addEventListener("click", () => applyPreset(0.0, -1.0, 0.95));
+document.getElementById("preMidBat").addEventListener("click", () => applyPreset(1.0, -12.0, 0.95));
+document.getElementById("preCritBat").addEventListener("click", () => applyPreset(1.0, -22.0, 0.95));
+
+function resetAllToDefaults() {
+  stopVIAnim();
+  // Reset MDP parameters
+  config.windScale = 1.0;
+  config.livingReward = -1.0;
+  config.gamma = 0.95;
+  document.getElementById("sliderWind").value = 1.0;
+  document.getElementById("sliderLiving").value = -1.0;
+  document.getElementById("sliderGamma").value = 0.95;
+
+  // Reset visualization layer to V*(s) + Policy pi*
+  viewMode = "values";
+  document.querySelectorAll("#viewSelector .pill-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.view === "values");
+  });
+
+  // Reset map editor tool to Inspect Cell
+  paintTool = "inspect";
+  document.querySelectorAll("#paintTools .paint-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.tool === "inspect");
+  });
+
+  // Reset UAV flight speed
+  droneSpeed = 2.2;
+  document.getElementById("sliderDroneSpeed").value = 2.2;
+  document.getElementById("valDroneSpeed").textContent = "2.2 c/s";
+
+  // Reset map selector and reload default Downtown Wind Canyon
+  document.querySelectorAll("#mapSelector .pill-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.map === "downtown_canyon");
+  });
+  syncSliderLabels();
+  loadMap("downtown_canyon");
+}
+document.getElementById("btnResetAllTop").addEventListener("click", resetAllToDefaults);
+
+document.getElementById("jumpWallBounce").addEventListener("click", () => {
+  if (isPassable(3, 4) && !isTerminal(3, 4)) { selectedCell = [3, 4]; updateWalkthroughPanel(); }
+});
+document.getElementById("jumpJunction").addEventListener("click", () => {
+  if (isPassable(3, 1) && !isTerminal(3, 1)) { selectedCell = [3, 1]; updateWalkthroughPanel(); }
+});
+
+// Swarm / Flight buttons
+document.getElementById("btnRaceSwarm").addEventListener("click", () => {
+  viewMode = "compare";
+  document.querySelectorAll("#viewSelector .pill-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.view === "compare");
+  });
+  launchSwarm(20);
+});
+document.getElementById("btnSingleFlight").addEventListener("click", () => launchSwarm(1));
+document.getElementById("btnStopFlights").addEventListener("click", clearDrones);
+document.getElementById("sliderDroneSpeed").addEventListener("input", e => {
+  droneSpeed = parseFloat(e.target.value);
+  document.getElementById("valDroneSpeed").textContent = `${droneSpeed.toFixed(1)} c/s`;
+});
+document.getElementById("btnRunMC").addEventListener("click", () => {
+  const seed = Math.floor(Math.random() * 100000);
+  mcResults = {
+    mdp: evaluateMonteCarlo(mdpData, viResult.policy, 2000, seed),
+    astar: evaluateMonteCarlo(mdpData, astarPolicy, 2000, seed),
+    greedy: evaluateMonteCarlo(mdpData, greedyPolicy, 2000, seed),
+  };
+  updatePanels();
+});
+
+// Main 60fps animation loop
+let lastTs = performance.now();
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  stepDrones(dt);
+  if (mdpData) renderMap(ts / 1000);
+  requestAnimationFrame(loop);
+}
+
+// Initialize
+syncSliderLabels();
+loadMap("downtown_canyon");
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

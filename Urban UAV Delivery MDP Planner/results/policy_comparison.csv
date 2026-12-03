@@ -1,0 +1,10 @@
+map_id,map_name,policy,delivery_rate_pct,crash_rate_pct,timeout_rate_pct,avg_steps_delivered,mean_discounted_return,se_discounted_return,exact_v_start
+downtown_canyon,Downtown Wind Canyon,MDP Optimal (pi*),100.0,0.0,0.0,18.08,30.217,0.108,30.274
+downtown_canyon,Downtown Wind Canyon,Deterministic A*,41.2,58.8,0.0,14.04,-24.176,1.258,-26.065
+downtown_canyon,Downtown Wind Canyon,Greedy Manhattan,41.15,58.85,0.0,26.0,-23.592,0.864,-23.889
+harbor_storm,Harbor Bridge Storm,MDP Optimal (pi*),100.0,0.0,0.0,14.78,39.47,0.124,39.382
+harbor_storm,Harbor Bridge Storm,Deterministic A*,69.5,30.5,0.0,13.44,7.992,1.211,9.347
+harbor_storm,Harbor Bridge Storm,Greedy Manhattan,69.7,30.3,0.0,14.09,7.566,1.202,7.575
+skyline_maze,Midtown Skyline Maze,MDP Optimal (pi*),99.3,0.7,0.0,13.84,41.697,0.277,42.021
+skyline_maze,Midtown Skyline Maze,Deterministic A*,96.7,3.3,0.0,13.56,39.319,0.489,39.818
+skyline_maze,Midtown Skyline Maze,Greedy Manhattan,96.2,3.8,0.0,13.54,38.893,0.513,39.699

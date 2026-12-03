@@ -1,0 +1,858 @@
+{
+  "map_id": "downtown_canyon",
+  "config": {
+    "gamma": 0.95,
+    "living_reward": -1.0,
+    "goal_reward": 100.0,
+    "hazard_reward": -100.0,
+    "calm_noise": 0.1,
+    "wind_noise": 0.4,
+    "wind_scale": 1.0,
+    "theta": 1e-06,
+    "max_iterations": 500
+  },
+  "canyon_exposed_cell_3_4": {
+    "state": [
+      3,
+      4
+    ],
+    "cell_type": "W",
+    "local_noise": 0.4,
+    "gamma": 0.95,
+    "living_reward": -1.0,
+    "best_action": "N",
+    "best_action_name": "North",
+    "v_star": 23.813389,
+    "actions": [
+      {
+        "action": "N",
+        "action_name": "North",
+        "q_value": 23.813389,
+        "terms": [
+          {
+            "next_state": [
+              3,
+              4
+            ],
+            "next_cell_type": "W",
+            "bounced": true,
+            "prob": 0.6,
+            "reward": -1.0,
+            "v_next": 23.813389,
+            "discounted_future": 22.622719,
+            "term_value": 21.622719,
+            "contribution": 12.973631
+          },
+          {
+            "next_state": [
+              3,
+              3
+            ],
+            "next_cell_type": "W",
+            "bounced": false,
+            "prob": 0.2,
+            "reward": -1.0,
+            "v_next": 28.097027,
+            "discounted_future": 26.692176,
+            "term_value": 25.692176,
+            "contribution": 5.138435
+          },
+          {
+            "next_state": [
+              3,
+              5
+            ],
+            "next_cell_type": "W",
+            "bounced": false,
+            "prob": 0.2,
+            "reward": -1.0,
+            "v_next": 31.059592,
+            "discounted_future": 29.506612,
+            "term_value": 28.506612,
+            "contribution": 5.701322
+          }
+        ]
+      },
+      {
+        "action": "E",
+        "action_name": "East",
+        "q_value": 1.428511,
+        "terms": [
+          {
+            "next_state": [
+              3,
+              5
+            ],
+            "next_cell_type": "W",
+            "bounced": false,
+            "prob": 0.6,
+            "reward": -1.0,
+            "v_next": 31.059592,
+            "discounted_future": 29.506612,
+            "term_value": 28.506612,
+            "contribution": 17.103967
+          },
+          {
+            "next_state": [
+              3,
+              4
+            ],
+            "next_cell_type": "W",
+            "bounced": true,
+            "prob": 0.2,
+            "reward": -1.0,
+            "v_next": 23.813389,
+            "discounted_future": 22.622719,
+            "term_value": 21.622719,
+            "contribution": 4.324544
+          },
+          {
+            "next_state": [
+              4,
+              4
+            ],
+            "next_cell_type": "X",
+            "bounced": false,
+            "prob": 0.2,
+            "reward": -100.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": -100.0,
+            "contribution": -20.0
+          }
+        ]
+      },
+      {
+        "action": "S",
+        "action_name": "South",
+        "q_value": -49.160242,
+        "terms": [
+          {
+            "next_state": [
+              4,
+              4
+            ],
+            "next_cell_type": "X",
+            "bounced": false,
+            "prob": 0.6,
+            "reward": -100.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": -100.0,
+            "contribution": -60.0
+          },
+          {
+            "next_state": [
+              3,
+              5
+            ],
+            "next_cell_type": "W",
+            "bounced": false,
+            "prob": 0.2,
+            "reward": -1.0,
+            "v_next": 31.059592,
+            "discounted_future": 29.506612,
+            "term_value": 28.506612,
+            "contribution": 5.701322
+          },
+          {
+            "next_state": [
+              3,
+              3
+            ],
+            "next_cell_type": "W",
+            "bounced": false,
+            "prob": 0.2,
+            "reward": -1.0,
+            "v_next": 28.097027,
+            "discounted_future": 26.692176,
+            "term_value": 25.692176,
+            "contribution": 5.138435
+          }
+        ]
+      },
+      {
+        "action": "W",
+        "action_name": "West",
+        "q_value": -0.260151,
+        "terms": [
+          {
+            "next_state": [
+              3,
+              3
+            ],
+            "next_cell_type": "W",
+            "bounced": false,
+            "prob": 0.6,
+            "reward": -1.0,
+            "v_next": 28.097027,
+            "discounted_future": 26.692176,
+            "term_value": 25.692176,
+            "contribution": 15.415305
+          },
+          {
+            "next_state": [
+              4,
+              4
+            ],
+            "next_cell_type": "X",
+            "bounced": false,
+            "prob": 0.2,
+            "reward": -100.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": -100.0,
+            "contribution": -20.0
+          },
+          {
+            "next_state": [
+              3,
+              4
+            ],
+            "next_cell_type": "W",
+            "bounced": true,
+            "prob": 0.2,
+            "reward": -1.0,
+            "v_next": 23.813389,
+            "discounted_future": 22.622719,
+            "term_value": 21.622719,
+            "contribution": 4.324544
+          }
+        ]
+      }
+    ]
+  },
+  "decision_junction_cell_3_1": {
+    "state": [
+      3,
+      1
+    ],
+    "cell_type": ".",
+    "local_noise": 0.1,
+    "gamma": 0.95,
+    "living_reward": -1.0,
+    "best_action": "W",
+    "best_action_name": "West",
+    "v_star": 36.327824,
+    "actions": [
+      {
+        "action": "N",
+        "action_name": "North",
+        "q_value": 36.285138,
+        "terms": [
+          {
+            "next_state": [
+              2,
+              1
+            ],
+            "next_cell_type": ".",
+            "bounced": false,
+            "prob": 0.9,
+            "reward": -1.0,
+            "v_next": 39.612327,
+            "discounted_future": 37.63171,
+            "term_value": 36.63171,
+            "contribution": 32.968539
+          },
+          {
+            "next_state": [
+              3,
+              0
+            ],
+            "next_cell_type": ".",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 39.612327,
+            "discounted_future": 37.63171,
+            "term_value": 36.63171,
+            "contribution": 1.831586
+          },
+          {
+            "next_state": [
+              3,
+              2
+            ],
+            "next_cell_type": "W",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 32.316065,
+            "discounted_future": 30.700261,
+            "term_value": 29.700261,
+            "contribution": 1.485013
+          }
+        ]
+      },
+      {
+        "action": "E",
+        "action_name": "East",
+        "q_value": 30.08952,
+        "terms": [
+          {
+            "next_state": [
+              3,
+              2
+            ],
+            "next_cell_type": "W",
+            "bounced": false,
+            "prob": 0.9,
+            "reward": -1.0,
+            "v_next": 32.316065,
+            "discounted_future": 30.700261,
+            "term_value": 29.700261,
+            "contribution": 26.730235
+          },
+          {
+            "next_state": [
+              2,
+              1
+            ],
+            "next_cell_type": ".",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 39.612327,
+            "discounted_future": 37.63171,
+            "term_value": 36.63171,
+            "contribution": 1.831586
+          },
+          {
+            "next_state": [
+              4,
+              1
+            ],
+            "next_cell_type": ".",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 33.214719,
+            "discounted_future": 31.553983,
+            "term_value": 30.553983,
+            "contribution": 1.527699
+          }
+        ]
+      },
+      {
+        "action": "S",
+        "action_name": "South",
+        "q_value": 30.815184,
+        "terms": [
+          {
+            "next_state": [
+              4,
+              1
+            ],
+            "next_cell_type": ".",
+            "bounced": false,
+            "prob": 0.9,
+            "reward": -1.0,
+            "v_next": 33.214719,
+            "discounted_future": 31.553983,
+            "term_value": 30.553983,
+            "contribution": 27.498585
+          },
+          {
+            "next_state": [
+              3,
+              2
+            ],
+            "next_cell_type": "W",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 32.316065,
+            "discounted_future": 30.700261,
+            "term_value": 29.700261,
+            "contribution": 1.485013
+          },
+          {
+            "next_state": [
+              3,
+              0
+            ],
+            "next_cell_type": ".",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 39.612327,
+            "discounted_future": 37.63171,
+            "term_value": 36.63171,
+            "contribution": 1.831586
+          }
+        ]
+      },
+      {
+        "action": "W",
+        "action_name": "West",
+        "q_value": 36.327824,
+        "terms": [
+          {
+            "next_state": [
+              3,
+              0
+            ],
+            "next_cell_type": ".",
+            "bounced": false,
+            "prob": 0.9,
+            "reward": -1.0,
+            "v_next": 39.612327,
+            "discounted_future": 37.63171,
+            "term_value": 36.63171,
+            "contribution": 32.968539
+          },
+          {
+            "next_state": [
+              4,
+              1
+            ],
+            "next_cell_type": ".",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 33.214719,
+            "discounted_future": 31.553983,
+            "term_value": 30.553983,
+            "contribution": 1.527699
+          },
+          {
+            "next_state": [
+              2,
+              1
+            ],
+            "next_cell_type": ".",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 39.612327,
+            "discounted_future": 37.63171,
+            "term_value": 36.63171,
+            "contribution": 1.831586
+          }
+        ]
+      }
+    ]
+  },
+  "early_update_k0_to_k1_cell_2_7": {
+    "state": [
+      2,
+      7
+    ],
+    "cell_type": ".",
+    "local_noise": 0.1,
+    "gamma": 0.95,
+    "living_reward": -1.0,
+    "best_action": "E",
+    "best_action_name": "East",
+    "v_star": 89.9,
+    "actions": [
+      {
+        "action": "N",
+        "action_name": "North",
+        "q_value": 4.05,
+        "terms": [
+          {
+            "next_state": [
+              1,
+              7
+            ],
+            "next_cell_type": ".",
+            "bounced": false,
+            "prob": 0.9,
+            "reward": -1.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": -1.0,
+            "contribution": -0.9
+          },
+          {
+            "next_state": [
+              2,
+              7
+            ],
+            "next_cell_type": ".",
+            "bounced": true,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": -1.0,
+            "contribution": -0.05
+          },
+          {
+            "next_state": [
+              2,
+              8
+            ],
+            "next_cell_type": "G",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": 100.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": 100.0,
+            "contribution": 5.0
+          }
+        ]
+      },
+      {
+        "action": "E",
+        "action_name": "East",
+        "q_value": 89.9,
+        "terms": [
+          {
+            "next_state": [
+              2,
+              8
+            ],
+            "next_cell_type": "G",
+            "bounced": false,
+            "prob": 0.9,
+            "reward": 100.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": 100.0,
+            "contribution": 90.0
+          },
+          {
+            "next_state": [
+              1,
+              7
+            ],
+            "next_cell_type": ".",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": -1.0,
+            "contribution": -0.05
+          },
+          {
+            "next_state": [
+              3,
+              7
+            ],
+            "next_cell_type": "W",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": -1.0,
+            "contribution": -0.05
+          }
+        ]
+      },
+      {
+        "action": "S",
+        "action_name": "South",
+        "q_value": 4.05,
+        "terms": [
+          {
+            "next_state": [
+              3,
+              7
+            ],
+            "next_cell_type": "W",
+            "bounced": false,
+            "prob": 0.9,
+            "reward": -1.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": -1.0,
+            "contribution": -0.9
+          },
+          {
+            "next_state": [
+              2,
+              8
+            ],
+            "next_cell_type": "G",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": 100.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": 100.0,
+            "contribution": 5.0
+          },
+          {
+            "next_state": [
+              2,
+              7
+            ],
+            "next_cell_type": ".",
+            "bounced": true,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": -1.0,
+            "contribution": -0.05
+          }
+        ]
+      },
+      {
+        "action": "W",
+        "action_name": "West",
+        "q_value": -1.0,
+        "terms": [
+          {
+            "next_state": [
+              2,
+              7
+            ],
+            "next_cell_type": ".",
+            "bounced": true,
+            "prob": 0.9,
+            "reward": -1.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": -1.0,
+            "contribution": -0.9
+          },
+          {
+            "next_state": [
+              3,
+              7
+            ],
+            "next_cell_type": "W",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": -1.0,
+            "contribution": -0.05
+          },
+          {
+            "next_state": [
+              1,
+              7
+            ],
+            "next_cell_type": ".",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": -1.0,
+            "contribution": -0.05
+          }
+        ]
+      }
+    ]
+  },
+  "early_update_k1_to_k2_cell_2_7": {
+    "state": [
+      2,
+      7
+    ],
+    "cell_type": ".",
+    "local_noise": 0.1,
+    "gamma": 0.95,
+    "living_reward": -1.0,
+    "best_action": "E",
+    "best_action_name": "East",
+    "v_star": 89.805,
+    "actions": [
+      {
+        "action": "N",
+        "action_name": "North",
+        "q_value": 7.46525,
+        "terms": [
+          {
+            "next_state": [
+              1,
+              7
+            ],
+            "next_cell_type": ".",
+            "bounced": false,
+            "prob": 0.9,
+            "reward": -1.0,
+            "v_next": -1.0,
+            "discounted_future": -0.95,
+            "term_value": -1.95,
+            "contribution": -1.755
+          },
+          {
+            "next_state": [
+              2,
+              7
+            ],
+            "next_cell_type": ".",
+            "bounced": true,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 89.9,
+            "discounted_future": 85.405,
+            "term_value": 84.405,
+            "contribution": 4.22025
+          },
+          {
+            "next_state": [
+              2,
+              8
+            ],
+            "next_cell_type": "G",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": 100.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": 100.0,
+            "contribution": 5.0
+          }
+        ]
+      },
+      {
+        "action": "E",
+        "action_name": "East",
+        "q_value": 89.805,
+        "terms": [
+          {
+            "next_state": [
+              2,
+              8
+            ],
+            "next_cell_type": "G",
+            "bounced": false,
+            "prob": 0.9,
+            "reward": 100.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": 100.0,
+            "contribution": 90.0
+          },
+          {
+            "next_state": [
+              1,
+              7
+            ],
+            "next_cell_type": ".",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": -1.0,
+            "discounted_future": -0.95,
+            "term_value": -1.95,
+            "contribution": -0.0975
+          },
+          {
+            "next_state": [
+              3,
+              7
+            ],
+            "next_cell_type": "W",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": -1.0,
+            "discounted_future": -0.95,
+            "term_value": -1.95,
+            "contribution": -0.0975
+          }
+        ]
+      },
+      {
+        "action": "S",
+        "action_name": "South",
+        "q_value": 7.46525,
+        "terms": [
+          {
+            "next_state": [
+              3,
+              7
+            ],
+            "next_cell_type": "W",
+            "bounced": false,
+            "prob": 0.9,
+            "reward": -1.0,
+            "v_next": -1.0,
+            "discounted_future": -0.95,
+            "term_value": -1.95,
+            "contribution": -1.755
+          },
+          {
+            "next_state": [
+              2,
+              8
+            ],
+            "next_cell_type": "G",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": 100.0,
+            "v_next": 0.0,
+            "discounted_future": 0.0,
+            "term_value": 100.0,
+            "contribution": 5.0
+          },
+          {
+            "next_state": [
+              2,
+              7
+            ],
+            "next_cell_type": ".",
+            "bounced": true,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": 89.9,
+            "discounted_future": 85.405,
+            "term_value": 84.405,
+            "contribution": 4.22025
+          }
+        ]
+      },
+      {
+        "action": "W",
+        "action_name": "West",
+        "q_value": 75.7695,
+        "terms": [
+          {
+            "next_state": [
+              2,
+              7
+            ],
+            "next_cell_type": ".",
+            "bounced": true,
+            "prob": 0.9,
+            "reward": -1.0,
+            "v_next": 89.9,
+            "discounted_future": 85.405,
+            "term_value": 84.405,
+            "contribution": 75.9645
+          },
+          {
+            "next_state": [
+              3,
+              7
+            ],
+            "next_cell_type": "W",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": -1.0,
+            "discounted_future": -0.95,
+            "term_value": -1.95,
+            "contribution": -0.0975
+          },
+          {
+            "next_state": [
+              1,
+              7
+            ],
+            "next_cell_type": ".",
+            "bounced": false,
+            "prob": 0.05,
+            "reward": -1.0,
+            "v_next": -1.0,
+            "discounted_future": -0.95,
+            "term_value": -1.95,
+            "contribution": -0.0975
+          }
+        ]
+      }
+    ]
+  }
+}

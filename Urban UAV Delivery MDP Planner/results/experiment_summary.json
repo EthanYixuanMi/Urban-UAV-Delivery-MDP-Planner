@@ -1,0 +1,1791 @@
+{
+  "config": {
+    "gamma": 0.95,
+    "living_reward": -1.0,
+    "goal_reward": 100.0,
+    "hazard_reward": -100.0,
+    "calm_noise": 0.1,
+    "wind_noise": 0.4,
+    "wind_scale": 1.0,
+    "theta": 1e-06,
+    "max_iterations": 500
+  },
+  "episodes": 2000,
+  "seed": 4801,
+  "maps": {
+    "downtown_canyon": {
+      "map": {
+        "map_id": "downtown_canyon",
+        "name": "Downtown Wind Canyon",
+        "subtitle": "Shortcut Risk vs. Riverfront Safe Corridor",
+        "description": "A medical UAV departs Harbor Depot (5,1) for Central Med Helipad (2,8). The direct 10-step Downtown Wind Canyon cuts right past high-voltage power lines with 40% crosswind turbulence, while the sheltered 16-step Riverfront Corridor adds 6 steps of battery cost but virtually eliminates crash risk.",
+        "rows": 7,
+        "cols": 10,
+        "grid": [
+          "..........",
+          ".BBBBBB...",
+          "...BBBB.G.",
+          "..WWWWWW..",
+          "...BXXXB..",
+          ".S.BBBBB..",
+          "...BBBBB.."
+        ],
+        "start": [
+          5,
+          1
+        ],
+        "goals": [
+          [
+            2,
+            8
+          ]
+        ],
+        "hazards": [
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            6
+          ]
+        ],
+        "buildings": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            7
+          ]
+        ],
+        "wind_cells": [
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            3,
+            7
+          ]
+        ],
+        "walkthrough_state": [
+          3,
+          4
+        ],
+        "landmarks": [
+          {
+            "label": "Riverfront Safe Corridor",
+            "row": 0,
+            "col": 4.5,
+            "kind": "corridor"
+          },
+          {
+            "label": "Midtown Skyline",
+            "row": 1.5,
+            "col": 4.0,
+            "kind": "district"
+          },
+          {
+            "label": "Wind Canyon",
+            "row": 3,
+            "col": 4.5,
+            "kind": "wind"
+          },
+          {
+            "label": "HV Power Lines",
+            "row": 4,
+            "col": 5.0,
+            "kind": "hazard"
+          },
+          {
+            "label": "Harbor Depot",
+            "row": 5,
+            "col": 1.0,
+            "kind": "start"
+          },
+          {
+            "label": "Med Helipad",
+            "row": 2,
+            "col": 8.0,
+            "kind": "goal"
+          }
+        ]
+      },
+      "flyable_states": 44,
+      "vi": {
+        "iterations": 104,
+        "policy_converged_iter": 18,
+        "total_q_backups": 18304,
+        "runtime_ms": 10.6357,
+        "deltas": [
+          89.9,
+          81.08725,
+          72.931025,
+          65.42667207,
+          58.55706162,
+          45.37411955,
+          38.72136302,
+          33.03693166,
+          28.18023452,
+          24.03107558,
+          20.48669592,
+          17.02178995,
+          14.16223336,
+          12.76587799,
+          11.54931359,
+          10.45112435,
+          9.45392085,
+          8.7013018,
+          8.05897264,
+          6.95666801,
+          5.02182163,
+          3.10452593,
+          1.75678707,
+          1.32151652,
+          1.04117171,
+          0.81487079,
+          0.66795762,
+          0.57285307,
+          0.48697445,
+          0.41169796,
+          0.34689342,
+          0.29170776,
+          0.24501694,
+          0.20566324,
+          0.1725663,
+          0.1447659,
+          0.12143059,
+          0.10185068,
+          0.08542518,
+          0.07164743,
+          0.06009129,
+          0.05039884,
+          0.04226964,
+          0.03545161,
+          0.0297333,
+          0.02493735,
+          0.02091497,
+          0.0175414,
+          0.01471198,
+          0.01233895,
+          0.01034868,
+          0.00867945,
+          0.00727946,
+          0.00610528,
+          0.00512051,
+          0.00429457,
+          0.00360186,
+          0.00302088,
+          0.00253361,
+          0.00212494,
+          0.00178219,
+          0.00149473,
+          0.00125363,
+          0.00105142,
+          0.00088182,
+          0.00073959,
+          0.00062029,
+          0.00052024,
+          0.00043632,
+          0.00036595,
+          0.00030692,
+          0.00025741,
+          0.00021589,
+          0.00018107,
+          0.00015186,
+          0.00012737,
+          0.00010682,
+          8.959e-05,
+          7.514e-05,
+          6.302e-05,
+          5.286e-05,
+          4.433e-05,
+          3.718e-05,
+          3.118e-05,
+          2.615e-05,
+          2.193e-05,
+          1.84e-05,
+          1.543e-05,
+          1.294e-05,
+          1.085e-05,
+          9.1e-06,
+          7.63e-06,
+          6.4e-06,
+          5.37e-06,
+          4.5e-06,
+          3.78e-06,
+          3.17e-06,
+          2.66e-06,
+          2.23e-06,
+          1.87e-06,
+          1.57e-06,
+          1.31e-06,
+          1.1e-06,
+          9.2e-07
+        ],
+        "policy_changes": [
+          44,
+          3,
+          5,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3,
+          4,
+          0,
+          1,
+          2,
+          3,
+          2,
+          2,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "v_start": 30.273806,
+        "values": {
+          "(0,0)": 51.114315,
+          "(0,1)": 55.491322,
+          "(0,2)": 59.90602,
+          "(0,3)": 64.578886,
+          "(0,4)": 69.52502,
+          "(0,5)": 74.760401,
+          "(0,6)": 80.301945,
+          "(0,7)": 86.167556,
+          "(0,8)": 91.573886,
+          "(0,9)": 86.505841,
+          "(1,0)": 47.185347,
+          "(1,7)": 92.401701,
+          "(1,8)": 98.680584,
+          "(1,9)": 92.452695,
+          "(2,0)": 43.2809,
+          "(2,1)": 39.612327,
+          "(2,2)": 36.119215,
+          "(2,7)": 98.626073,
+          "(2,8)": 0.0,
+          "(2,9)": 98.682882,
+          "(3,0)": 39.612327,
+          "(3,1)": 36.327824,
+          "(3,2)": 32.316065,
+          "(3,3)": 28.097027,
+          "(3,4)": 23.813389,
+          "(3,5)": 31.059592,
+          "(3,6)": 51.742534,
+          "(3,7)": 91.305093,
+          "(3,8)": 98.628371,
+          "(3,9)": 92.450091,
+          "(4,0)": 36.16403,
+          "(4,1)": 33.214719,
+          "(4,2)": 30.245022,
+          "(4,4)": 0.0,
+          "(4,5)": 0.0,
+          "(4,6)": 0.0,
+          "(4,8)": 91.797063,
+          "(4,9)": 86.514634,
+          "(5,0)": 32.922049,
+          "(5,1)": 30.273806,
+          "(5,2)": 27.608923,
+          "(5,8)": 85.383377,
+          "(5,9)": 80.8669,
+          "(6,0)": 29.873375,
+          "(6,1)": 27.495535,
+          "(6,2)": 25.104113,
+          "(6,8)": 79.358411,
+          "(6,9)": 75.496823
+        },
+        "policy": {
+          "(0,0)": "E",
+          "(0,1)": "E",
+          "(0,2)": "E",
+          "(0,3)": "E",
+          "(0,4)": "E",
+          "(0,5)": "E",
+          "(0,6)": "E",
+          "(0,7)": "S",
+          "(0,8)": "S",
+          "(0,9)": "S",
+          "(1,0)": "N",
+          "(1,7)": "S",
+          "(1,8)": "S",
+          "(1,9)": "S",
+          "(2,0)": "N",
+          "(2,1)": "W",
+          "(2,2)": "W",
+          "(2,7)": "E",
+          "(2,9)": "W",
+          "(3,0)": "N",
+          "(3,1)": "W",
+          "(3,2)": "W",
+          "(3,3)": "W",
+          "(3,4)": "N",
+          "(3,5)": "N",
+          "(3,6)": "N",
+          "(3,7)": "E",
+          "(3,8)": "N",
+          "(3,9)": "N",
+          "(4,0)": "N",
+          "(4,1)": "N",
+          "(4,2)": "W",
+          "(4,8)": "N",
+          "(4,9)": "N",
+          "(5,0)": "N",
+          "(5,1)": "N",
+          "(5,2)": "N",
+          "(5,8)": "N",
+          "(5,9)": "N",
+          "(6,0)": "N",
+          "(6,1)": "N",
+          "(6,2)": "N",
+          "(6,8)": "N",
+          "(6,9)": "N"
+        }
+      },
+      "pi_linear": {
+        "outer_iterations": 10,
+        "policy_changes": [
+          23,
+          13,
+          9,
+          3,
+          1,
+          3,
+          5,
+          6,
+          5,
+          0
+        ],
+        "total_q_backups": 2200,
+        "runtime_ms": 4.9228,
+        "v_start": 30.273806
+      },
+      "pi_iterative": {
+        "outer_iterations": 10,
+        "total_eval_sweeps": 936,
+        "eval_sweeps_per_iter": [
+          271,
+          184,
+          236,
+          19,
+          21,
+          15,
+          32,
+          24,
+          84,
+          50
+        ],
+        "policy_changes": [
+          23,
+          13,
+          9,
+          3,
+          1,
+          3,
+          5,
+          6,
+          5,
+          0
+        ],
+        "total_q_backups": 42944,
+        "runtime_ms": 29.2573,
+        "v_start": 30.273806
+      },
+      "max_vi_pi_diff": 4.81e-06,
+      "policy_evaluation": {
+        "MDP Optimal (pi*)": {
+          "episodes": 2000,
+          "seed": 4801,
+          "delivery_rate": 1.0,
+          "crash_rate": 0.0,
+          "timeout_rate": 0.0,
+          "avg_steps_all": 18.08,
+          "avg_steps_delivered": 18.08,
+          "mean_discounted_return": 30.217398182730292,
+          "se_discounted_return": 0.10757170428907675,
+          "std_discounted_return": 4.810752864917626,
+          "mean_undiscounted_return": 82.92,
+          "exact_v_start": 30.273806240316755
+        },
+        "Deterministic A*": {
+          "episodes": 2000,
+          "seed": 4801,
+          "delivery_rate": 0.412,
+          "crash_rate": 0.588,
+          "timeout_rate": 0.0,
+          "avg_steps_all": 11.7215,
+          "avg_steps_delivered": 14.04004854368932,
+          "mean_discounted_return": -24.17574450384136,
+          "se_discounted_return": 1.2584763052815577,
+          "std_discounted_return": 56.28077133364682,
+          "mean_undiscounted_return": -28.3215,
+          "exact_v_start": -26.065281212052234
+        },
+        "Greedy Manhattan": {
+          "episodes": 2000,
+          "seed": 4801,
+          "delivery_rate": 0.4115,
+          "crash_rate": 0.5885,
+          "timeout_rate": 0.0,
+          "avg_steps_all": 23.153,
+          "avg_steps_delivered": 25.996354799513973,
+          "mean_discounted_return": -23.591721044139188,
+          "se_discounted_return": 0.8644858908870396,
+          "std_discounted_return": 38.660984352257735,
+          "mean_undiscounted_return": -39.853,
+          "exact_v_start": -23.88895840351682
+        }
+      }
+    },
+    "harbor_storm": {
+      "map": {
+        "map_id": "harbor_storm",
+        "name": "Harbor Bridge Storm",
+        "subtitle": "Narrow Stormy Bridge vs. Wide North Span",
+        "description": "Two crossings span Harbor Bay toward Eastside Clinic (1,8). The direct South Span is flanked on both sides by maritime storm hazards under heavy gusts, while the North Bridge provides a calmer, buffered crossing.",
+        "rows": 7,
+        "cols": 10,
+        "grid": [
+          "..........",
+          "....WW..G.",
+          "..BBXXBB..",
+          "...WWWW...",
+          "..BXXXXB..",
+          ".S.BBBB...",
+          ".........."
+        ],
+        "start": [
+          5,
+          1
+        ],
+        "goals": [
+          [
+            1,
+            8
+          ]
+        ],
+        "hazards": [
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            6
+          ]
+        ],
+        "buildings": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        "wind_cells": [
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            3,
+            6
+          ]
+        ],
+        "walkthrough_state": [
+          3,
+          3
+        ],
+        "landmarks": [
+          {
+            "label": "North Span",
+            "row": 0.5,
+            "col": 4.5,
+            "kind": "corridor"
+          },
+          {
+            "label": "Storm Squall",
+            "row": 4,
+            "col": 4.5,
+            "kind": "hazard"
+          },
+          {
+            "label": "South Span",
+            "row": 3,
+            "col": 4.5,
+            "kind": "wind"
+          },
+          {
+            "label": "West Pier",
+            "row": 5,
+            "col": 1.0,
+            "kind": "start"
+          },
+          {
+            "label": "East Clinic",
+            "row": 1,
+            "col": 8.0,
+            "kind": "goal"
+          }
+        ]
+      },
+      "flyable_states": 53,
+      "vi": {
+        "iterations": 39,
+        "policy_converged_iter": 14,
+        "total_q_backups": 8268,
+        "runtime_ms": 5.2683,
+        "deltas": [
+          89.9,
+          81.08725,
+          72.931025,
+          65.42667207,
+          58.55706162,
+          52.29630462,
+          39.95199226,
+          34.22941138,
+          30.37315154,
+          27.43847478,
+          24.70412323,
+          22.19520625,
+          19.90056608,
+          17.84720131,
+          10.80623878,
+          8.58718761,
+          3.91870269,
+          2.60908177,
+          1.14081566,
+          0.66932438,
+          0.29067294,
+          0.1598444,
+          0.06972563,
+          0.03721716,
+          0.01691927,
+          0.0088713,
+          0.00396339,
+          0.00203468,
+          0.00091755,
+          0.00046465,
+          0.00021143,
+          0.00010596,
+          4.86e-05,
+          2.415e-05,
+          1.115e-05,
+          5.51e-06,
+          2.56e-06,
+          1.26e-06,
+          5.9e-07
+        ],
+        "policy_changes": [
+          53,
+          4,
+          4,
+          2,
+          4,
+          2,
+          5,
+          4,
+          2,
+          1,
+          1,
+          2,
+          2,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "v_start": 39.381609,
+        "values": {
+          "(0,0)": 54.496136,
+          "(0,1)": 59.044099,
+          "(0,2)": 63.878958,
+          "(0,3)": 69.019174,
+          "(0,4)": 74.499843,
+          "(0,5)": 80.390973,
+          "(0,6)": 86.548269,
+          "(0,7)": 92.46921,
+          "(0,8)": 98.683839,
+          "(0,9)": 92.453716,
+          "(1,0)": 51.049779,
+          "(1,1)": 55.220951,
+          "(1,2)": 59.64872,
+          "(1,3)": 64.071527,
+          "(1,4)": 67.933025,
+          "(1,5)": 75.234338,
+          "(1,6)": 92.127416,
+          "(1,7)": 98.994528,
+          "(1,8)": 0.0,
+          "(1,9)": 98.683839,
+          "(2,0)": 47.311561,
+          "(2,1)": 50.877913,
+          "(2,4)": 0.0,
+          "(2,5)": 0.0,
+          "(2,8)": 98.994528,
+          "(2,9)": 92.46921,
+          "(3,0)": 43.743557,
+          "(3,1)": 46.617962,
+          "(3,2)": 42.937411,
+          "(3,3)": 4.536203,
+          "(3,4)": -38.014365,
+          "(3,5)": -20.885582,
+          "(3,6)": 34.586698,
+          "(3,7)": 85.640746,
+          "(3,8)": 91.818568,
+          "(3,9)": 86.532868,
+          "(4,0)": 40.350804,
+          "(4,1)": 42.80842,
+          "(4,3)": 0.0,
+          "(4,4)": 0.0,
+          "(4,5)": 0.0,
+          "(4,6)": 0.0,
+          "(4,8)": 85.403547,
+          "(4,9)": 80.884273,
+          "(5,0)": 37.13445,
+          "(5,1)": 39.381609,
+          "(5,2)": 42.453125,
+          "(5,7)": 73.351975,
+          "(5,8)": 79.090456,
+          "(5,9)": 75.499055,
+          "(6,0)": 38.90951,
+          "(6,1)": 42.453125,
+          "(6,2)": 46.275995,
+          "(6,3)": 50.364165,
+          "(6,4)": 54.479029,
+          "(6,5)": 58.834528,
+          "(6,6)": 63.444734,
+          "(6,7)": 68.324543,
+          "(6,8)": 73.210419,
+          "(6,9)": 70.37185
+        },
+        "policy": {
+          "(0,0)": "E",
+          "(0,1)": "E",
+          "(0,2)": "E",
+          "(0,3)": "E",
+          "(0,4)": "E",
+          "(0,5)": "E",
+          "(0,6)": "E",
+          "(0,7)": "E",
+          "(0,8)": "S",
+          "(0,9)": "S",
+          "(1,0)": "E",
+          "(1,1)": "E",
+          "(1,2)": "E",
+          "(1,3)": "N",
+          "(1,4)": "N",
+          "(1,5)": "N",
+          "(1,6)": "E",
+          "(1,7)": "E",
+          "(1,9)": "W",
+          "(2,0)": "N",
+          "(2,1)": "N",
+          "(2,8)": "N",
+          "(2,9)": "N",
+          "(3,0)": "N",
+          "(3,1)": "N",
+          "(3,2)": "W",
+          "(3,3)": "W",
+          "(3,4)": "W",
+          "(3,5)": "E",
+          "(3,6)": "E",
+          "(3,7)": "E",
+          "(3,8)": "N",
+          "(3,9)": "N",
+          "(4,0)": "N",
+          "(4,1)": "N",
+          "(4,8)": "N",
+          "(4,9)": "N",
+          "(5,0)": "N",
+          "(5,1)": "N",
+          "(5,2)": "S",
+          "(5,7)": "E",
+          "(5,8)": "N",
+          "(5,9)": "N",
+          "(6,0)": "E",
+          "(6,1)": "E",
+          "(6,2)": "E",
+          "(6,3)": "E",
+          "(6,4)": "E",
+          "(6,5)": "E",
+          "(6,6)": "E",
+          "(6,7)": "E",
+          "(6,8)": "N",
+          "(6,9)": "N"
+        }
+      },
+      "pi_linear": {
+        "outer_iterations": 6,
+        "policy_changes": [
+          44,
+          22,
+          6,
+          3,
+          1,
+          0
+        ],
+        "total_q_backups": 1590,
+        "runtime_ms": 4.893,
+        "v_start": 39.381609
+      },
+      "pi_iterative": {
+        "outer_iterations": 6,
+        "total_eval_sweeps": 607,
+        "eval_sweeps_per_iter": [
+          271,
+          244,
+          38,
+          25,
+          21,
+          8
+        ],
+        "policy_changes": [
+          44,
+          22,
+          6,
+          3,
+          1,
+          0
+        ],
+        "total_q_backups": 33443,
+        "runtime_ms": 21.9152,
+        "v_start": 39.381609
+      },
+      "max_vi_pi_diff": 5.4e-07,
+      "policy_evaluation": {
+        "MDP Optimal (pi*)": {
+          "episodes": 2000,
+          "seed": 4801,
+          "delivery_rate": 1.0,
+          "crash_rate": 0.0,
+          "timeout_rate": 0.0,
+          "avg_steps_all": 14.778,
+          "avg_steps_delivered": 14.778,
+          "mean_discounted_return": 39.47019419409376,
+          "se_discounted_return": 0.12382759859090611,
+          "std_discounted_return": 5.537738558796465,
+          "mean_undiscounted_return": 86.222,
+          "exact_v_start": 39.38160899610628
+        },
+        "Deterministic A*": {
+          "episodes": 2000,
+          "seed": 4801,
+          "delivery_rate": 0.695,
+          "crash_rate": 0.305,
+          "timeout_rate": 0.0,
+          "avg_steps_all": 12.08,
+          "avg_steps_delivered": 13.43956834532374,
+          "mean_discounted_return": 7.9917685277144095,
+          "se_discounted_return": 1.2108084597310806,
+          "std_discounted_return": 54.14900047381027,
+          "mean_undiscounted_return": 27.92,
+          "exact_v_start": 9.346535332813396
+        },
+        "Greedy Manhattan": {
+          "episodes": 2000,
+          "seed": 4801,
+          "delivery_rate": 0.697,
+          "crash_rate": 0.303,
+          "timeout_rate": 0.0,
+          "avg_steps_all": 12.6075,
+          "avg_steps_delivered": 14.085365853658537,
+          "mean_discounted_return": 7.566209598529789,
+          "se_discounted_return": 1.2015275594770305,
+          "std_discounted_return": 53.733945996601236,
+          "mean_undiscounted_return": 27.7925,
+          "exact_v_start": 7.574523696417493
+        }
+      }
+    },
+    "skyline_maze": {
+      "map": {
+        "map_id": "skyline_maze",
+        "name": "Midtown Skyline Maze",
+        "subtitle": "Dense Urban Canyons & Restricted Tower Airspace",
+        "description": "A dense downtown delivery zone with multiple skyscrapers, a central restricted broadcast tower hazard flanked by crosswinds, and competing avenues that showcase Policy Iteration's rapid convergence over Value Iteration.",
+        "rows": 7,
+        "cols": 10,
+        "grid": [
+          "........G.",
+          ".BB.BBB...",
+          ".B..WWW.B.",
+          ".B..XXW.B.",
+          "....WWB...",
+          ".S.B....B.",
+          "...B......"
+        ],
+        "start": [
+          5,
+          1
+        ],
+        "goals": [
+          [
+            0,
+            8
+          ]
+        ],
+        "hazards": [
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        "buildings": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            5,
+            8
+          ],
+          [
+            6,
+            3
+          ]
+        ],
+        "wind_cells": [
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "walkthrough_state": [
+          2,
+          4
+        ],
+        "landmarks": [
+          {
+            "label": "Crosswind Plaza",
+            "row": 2,
+            "col": 5.0,
+            "kind": "wind"
+          },
+          {
+            "label": "Restricted Tower",
+            "row": 3,
+            "col": 4.5,
+            "kind": "hazard"
+          },
+          {
+            "label": "South Depot",
+            "row": 5,
+            "col": 1.0,
+            "kind": "start"
+          },
+          {
+            "label": "Uptown Pad",
+            "row": 0,
+            "col": 8.0,
+            "kind": "goal"
+          }
+        ]
+      },
+      "flyable_states": 54,
+      "vi": {
+        "iterations": 70,
+        "policy_converged_iter": 11,
+        "total_q_backups": 15120,
+        "runtime_ms": 8.8109,
+        "deltas": [
+          89.9,
+          81.08725,
+          69.23934875,
+          59.11390568,
+          50.46093873,
+          43.06672452,
+          36.74854028,
+          33.13064074,
+          29.7826598,
+          26.70271912,
+          20.20354115,
+          18.20525589,
+          16.3991069,
+          14.77249308,
+          12.70658356,
+          9.45888736,
+          5.19273814,
+          2.51107198,
+          1.09687731,
+          0.53477712,
+          0.40994164,
+          0.31425776,
+          0.24090614,
+          0.18467231,
+          0.14156209,
+          0.10851368,
+          0.08317945,
+          0.06375924,
+          0.04887279,
+          0.03746182,
+          0.02871502,
+          0.02201042,
+          0.01687124,
+          0.01293198,
+          0.0099125,
+          0.00759802,
+          0.00582396,
+          0.00446412,
+          0.00342179,
+          0.00262283,
+          0.00201042,
+          0.00154101,
+          0.0011812,
+          0.0009054,
+          0.000694,
+          0.00053195,
+          0.00040775,
+          0.00031254,
+          0.00023957,
+          0.00018363,
+          0.00014075,
+          0.00010789,
+          8.27e-05,
+          6.339e-05,
+          4.859e-05,
+          3.724e-05,
+          2.855e-05,
+          2.188e-05,
+          1.677e-05,
+          1.286e-05,
+          9.85e-06,
+          7.55e-06,
+          5.79e-06,
+          4.44e-06,
+          3.4e-06,
+          2.61e-06,
+          2e-06,
+          1.53e-06,
+          1.17e-06,
+          9e-07
+        ],
+        "policy_changes": [
+          54,
+          1,
+          1,
+          2,
+          1,
+          2,
+          3,
+          5,
+          4,
+          1,
+          1,
+          1,
+          2,
+          2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "v_start": 42.021086,
+        "values": {
+          "(0,0)": 59.484985,
+          "(0,1)": 64.377198,
+          "(0,2)": 69.311538,
+          "(0,3)": 74.534435,
+          "(0,4)": 80.352925,
+          "(0,5)": 86.221517,
+          "(0,6)": 92.433302,
+          "(0,7)": 99.008349,
+          "(0,8)": 0.0,
+          "(0,9)": 99.008349,
+          "(1,0)": 55.093549,
+          "(1,3)": 69.311538,
+          "(1,7)": 92.746358,
+          "(1,8)": 98.710904,
+          "(1,9)": 92.746358,
+          "(2,0)": 50.944735,
+          "(2,2)": 58.533764,
+          "(2,3)": 63.376827,
+          "(2,4)": 49.160178,
+          "(2,5)": 53.143579,
+          "(2,6)": 76.375294,
+          "(2,7)": 86.011509,
+          "(2,9)": 86.517277,
+          "(3,0)": 47.025136,
+          "(3,2)": 54.025753,
+          "(3,3)": 50.80341,
+          "(3,4)": 0.0,
+          "(3,5)": 0.0,
+          "(3,6)": 72.828569,
+          "(3,7)": 79.789184,
+          "(3,9)": 80.632345,
+          "(4,0)": 43.43378,
+          "(4,1)": 45.561769,
+          "(4,2)": 49.592495,
+          "(4,3)": 47.079831,
+          "(4,4)": 48.153091,
+          "(4,5)": 51.065281,
+          "(4,7)": 74.0408,
+          "(4,8)": 69.560214,
+          "(4,9)": 74.797654,
+          "(5,0)": 40.033473,
+          "(5,1)": 42.021086,
+          "(5,2)": 45.561769,
+          "(5,4)": 53.518455,
+          "(5,5)": 58.269807,
+          "(5,6)": 63.44386,
+          "(5,7)": 68.575819,
+          "(5,9)": 69.560214,
+          "(6,0)": 36.813668,
+          "(6,1)": 38.661041,
+          "(6,2)": 41.776075,
+          "(6,4)": 50.747331,
+          "(6,5)": 54.73065,
+          "(6,6)": 58.904244,
+          "(6,7)": 63.266326,
+          "(6,8)": 59.706301,
+          "(6,9)": 64.367488
+        },
+        "policy": {
+          "(0,0)": "E",
+          "(0,1)": "E",
+          "(0,2)": "E",
+          "(0,3)": "E",
+          "(0,4)": "E",
+          "(0,5)": "E",
+          "(0,6)": "E",
+          "(0,7)": "E",
+          "(0,9)": "W",
+          "(1,0)": "N",
+          "(1,3)": "N",
+          "(1,7)": "N",
+          "(1,8)": "N",
+          "(1,9)": "N",
+          "(2,0)": "N",
+          "(2,2)": "E",
+          "(2,3)": "N",
+          "(2,4)": "N",
+          "(2,5)": "N",
+          "(2,6)": "E",
+          "(2,7)": "N",
+          "(2,9)": "N",
+          "(3,0)": "N",
+          "(3,2)": "N",
+          "(3,3)": "N",
+          "(3,6)": "E",
+          "(3,7)": "N",
+          "(3,9)": "N",
+          "(4,0)": "N",
+          "(4,1)": "E",
+          "(4,2)": "N",
+          "(4,3)": "N",
+          "(4,4)": "S",
+          "(4,5)": "S",
+          "(4,7)": "N",
+          "(4,8)": "E",
+          "(4,9)": "N",
+          "(5,0)": "N",
+          "(5,1)": "N",
+          "(5,2)": "N",
+          "(5,4)": "E",
+          "(5,5)": "E",
+          "(5,6)": "E",
+          "(5,7)": "N",
+          "(5,9)": "N",
+          "(6,0)": "N",
+          "(6,1)": "N",
+          "(6,2)": "N",
+          "(6,4)": "E",
+          "(6,5)": "E",
+          "(6,6)": "E",
+          "(6,7)": "N",
+          "(6,8)": "E",
+          "(6,9)": "N"
+        }
+      },
+      "pi_linear": {
+        "outer_iterations": 7,
+        "policy_changes": [
+          34,
+          8,
+          4,
+          3,
+          5,
+          3,
+          0
+        ],
+        "total_q_backups": 1890,
+        "runtime_ms": 4.8975,
+        "v_start": 42.021087
+      },
+      "pi_iterative": {
+        "outer_iterations": 7,
+        "total_eval_sweeps": 803,
+        "eval_sweeps_per_iter": [
+          263,
+          280,
+          100,
+          59,
+          48,
+          36,
+          17
+        ],
+        "policy_changes": [
+          34,
+          8,
+          4,
+          3,
+          5,
+          3,
+          0
+        ],
+        "total_q_backups": 44874,
+        "runtime_ms": 28.5171,
+        "v_start": 42.021087
+      },
+      "max_vi_pi_diff": 2.95e-06,
+      "policy_evaluation": {
+        "MDP Optimal (pi*)": {
+          "episodes": 2000,
+          "seed": 4801,
+          "delivery_rate": 0.993,
+          "crash_rate": 0.007,
+          "timeout_rate": 0.0,
+          "avg_steps_all": 13.7855,
+          "avg_steps_delivered": 13.84038267875126,
+          "mean_discounted_return": 41.69679642324963,
+          "se_discounted_return": 0.27699222573122645,
+          "std_discounted_return": 12.387468919479776,
+          "mean_undiscounted_return": 85.8145,
+          "exact_v_start": 42.0210860794661
+        },
+        "Deterministic A*": {
+          "episodes": 2000,
+          "seed": 4801,
+          "delivery_rate": 0.967,
+          "crash_rate": 0.033,
+          "timeout_rate": 0.0,
+          "avg_steps_all": 13.3835,
+          "avg_steps_delivered": 13.560496380558428,
+          "mean_discounted_return": 39.31915023311706,
+          "se_discounted_return": 0.48949282972370317,
+          "std_discounted_return": 21.8907848352186,
+          "mean_undiscounted_return": 81.0165,
+          "exact_v_start": 39.81795158130254
+        },
+        "Greedy Manhattan": {
+          "episodes": 2000,
+          "seed": 4801,
+          "delivery_rate": 0.962,
+          "crash_rate": 0.038,
+          "timeout_rate": 0.0,
+          "avg_steps_all": 13.398,
+          "avg_steps_delivered": 13.535343035343036,
+          "mean_discounted_return": 38.892551519591485,
+          "se_discounted_return": 0.5133655190600664,
+          "std_discounted_return": 22.95840395845545,
+          "mean_undiscounted_return": 80.002,
+          "exact_v_start": 39.69887738399192
+        }
+      }
+    }
+  },
+  "wind_sweep": [
+    {
+      "wind_scale": 0.0,
+      "wind_canyon_noise": 0.0,
+      "calm_noise": 0.0,
+      "junction_3_1_action": "E",
+      "route_choice": "Wind Canyon Shortcut",
+      "mdp_delivery_rate": 100.0,
+      "mdp_crash_rate": 0.0,
+      "mdp_exact_v0": 55.63,
+      "astar_delivery_rate": 100.0,
+      "astar_crash_rate": 0.0,
+      "astar_exact_v0": 55.63,
+      "greedy_delivery_rate": 0.0,
+      "greedy_exact_v0": -20.0
+    },
+    {
+      "wind_scale": 0.15,
+      "wind_canyon_noise": 0.06,
+      "calm_noise": 0.015,
+      "junction_3_1_action": "E",
+      "route_choice": "Wind Canyon Shortcut",
+      "mdp_delivery_rate": 90.5,
+      "mdp_crash_rate": 9.5,
+      "mdp_exact_v0": 42.261,
+      "astar_delivery_rate": 90.85,
+      "astar_crash_rate": 9.15,
+      "astar_exact_v0": 42.035,
+      "greedy_delivery_rate": 85.65,
+      "greedy_exact_v0": -6.807
+    },
+    {
+      "wind_scale": 0.25,
+      "wind_canyon_noise": 0.1,
+      "calm_noise": 0.025,
+      "junction_3_1_action": "N",
+      "route_choice": "Safe Riverfront Corridor",
+      "mdp_delivery_rate": 99.55,
+      "mdp_crash_rate": 0.45,
+      "mdp_exact_v0": 34.509,
+      "astar_delivery_rate": 84.95,
+      "astar_crash_rate": 15.05,
+      "astar_exact_v0": 33.089,
+      "greedy_delivery_rate": 83.85,
+      "greedy_exact_v0": -3.69
+    },
+    {
+      "wind_scale": 0.5,
+      "wind_canyon_noise": 0.2,
+      "calm_noise": 0.05,
+      "junction_3_1_action": "W",
+      "route_choice": "Safe Riverfront Corridor",
+      "mdp_delivery_rate": 100.0,
+      "mdp_crash_rate": 0.0,
+      "mdp_exact_v0": 33.032,
+      "astar_delivery_rate": 69.55,
+      "astar_crash_rate": 30.45,
+      "astar_exact_v0": 11.434,
+      "greedy_delivery_rate": 70.65,
+      "greedy_exact_v0": -5.417
+    },
+    {
+      "wind_scale": 0.75,
+      "wind_canyon_noise": 0.3,
+      "calm_noise": 0.075,
+      "junction_3_1_action": "W",
+      "route_choice": "Safe Riverfront Corridor",
+      "mdp_delivery_rate": 100.0,
+      "mdp_crash_rate": 0.0,
+      "mdp_exact_v0": 31.679,
+      "astar_delivery_rate": 55.2,
+      "astar_crash_rate": 44.8,
+      "astar_exact_v0": -8.587,
+      "greedy_delivery_rate": 55.55,
+      "greedy_exact_v0": -13.556
+    },
+    {
+      "wind_scale": 1.0,
+      "wind_canyon_noise": 0.4,
+      "calm_noise": 0.1,
+      "junction_3_1_action": "W",
+      "route_choice": "Safe Riverfront Corridor",
+      "mdp_delivery_rate": 100.0,
+      "mdp_crash_rate": 0.0,
+      "mdp_exact_v0": 30.274,
+      "astar_delivery_rate": 41.2,
+      "astar_crash_rate": 58.8,
+      "astar_exact_v0": -26.065,
+      "greedy_delivery_rate": 41.15,
+      "greedy_exact_v0": -23.889
+    },
+    {
+      "wind_scale": 1.25,
+      "wind_canyon_noise": 0.5,
+      "calm_noise": 0.125,
+      "junction_3_1_action": "W",
+      "route_choice": "Safe Riverfront Corridor",
+      "mdp_delivery_rate": 100.0,
+      "mdp_crash_rate": 0.0,
+      "mdp_exact_v0": 28.815,
+      "astar_delivery_rate": 27.25,
+      "astar_crash_rate": 72.75,
+      "astar_exact_v0": -39.973,
+      "greedy_delivery_rate": 28.4,
+      "greedy_exact_v0": -34.172
+    },
+    {
+      "wind_scale": 1.5,
+      "wind_canyon_noise": 0.6,
+      "calm_noise": 0.15,
+      "junction_3_1_action": "W",
+      "route_choice": "Safe Riverfront Corridor",
+      "mdp_delivery_rate": 100.0,
+      "mdp_crash_rate": 0.0,
+      "mdp_exact_v0": 27.301,
+      "astar_delivery_rate": 16.55,
+      "astar_crash_rate": 83.45,
+      "astar_exact_v0": -49.248,
+      "greedy_delivery_rate": 14.95,
+      "greedy_exact_v0": -42.887
+    }
+  ],
+  "living_reward_sweep": [
+    {
+      "living_reward": -0.2,
+      "junction_3_1_action": "W",
+      "route_choice": "Safe Riverfront Corridor",
+      "mdp_delivery_rate": 100.0,
+      "mdp_crash_rate": 0.0,
+      "mdp_exact_v0": 39.571,
+      "astar_exact_v0": -19.53
+    },
+    {
+      "living_reward": -0.5,
+      "junction_3_1_action": "W",
+      "route_choice": "Safe Riverfront Corridor",
+      "mdp_delivery_rate": 100.0,
+      "mdp_crash_rate": 0.0,
+      "mdp_exact_v0": 36.084,
+      "astar_exact_v0": -21.981
+    },
+    {
+      "living_reward": -1.0,
+      "junction_3_1_action": "W",
+      "route_choice": "Safe Riverfront Corridor",
+      "mdp_delivery_rate": 100.0,
+      "mdp_crash_rate": 0.0,
+      "mdp_exact_v0": 30.274,
+      "astar_exact_v0": -26.065
+    },
+    {
+      "living_reward": -2.0,
+      "junction_3_1_action": "W",
+      "route_choice": "Safe Riverfront Corridor",
+      "mdp_delivery_rate": 100.0,
+      "mdp_crash_rate": 0.0,
+      "mdp_exact_v0": 18.653,
+      "astar_exact_v0": -34.234
+    },
+    {
+      "living_reward": -4.0,
+      "junction_3_1_action": "W",
+      "route_choice": "Safe Riverfront Corridor",
+      "mdp_delivery_rate": 100.0,
+      "mdp_crash_rate": 0.0,
+      "mdp_exact_v0": -4.589,
+      "astar_exact_v0": -50.572
+    },
+    {
+      "living_reward": -8.0,
+      "junction_3_1_action": "W",
+      "route_choice": "Safe Riverfront Corridor",
+      "mdp_delivery_rate": 100.0,
+      "mdp_crash_rate": 0.0,
+      "mdp_exact_v0": -51.073,
+      "astar_exact_v0": -83.249
+    },
+    {
+      "living_reward": -12.0,
+      "junction_3_1_action": "N",
+      "route_choice": "Safe Riverfront Corridor",
+      "mdp_delivery_rate": 94.5,
+      "mdp_crash_rate": 5.5,
+      "mdp_exact_v0": -96.962,
+      "astar_exact_v0": -115.925
+    },
+    {
+      "living_reward": -16.0,
+      "junction_3_1_action": "N",
+      "route_choice": "Safe Riverfront Corridor",
+      "mdp_delivery_rate": 94.5,
+      "mdp_crash_rate": 5.5,
+      "mdp_exact_v0": -141.464,
+      "astar_exact_v0": -148.601
+    },
+    {
+      "living_reward": -20.0,
+      "junction_3_1_action": "E",
+      "route_choice": "Wind Canyon Shortcut",
+      "mdp_delivery_rate": 50.95,
+      "mdp_crash_rate": 49.05,
+      "mdp_exact_v0": -176.013,
+      "astar_exact_v0": -181.277
+    },
+    {
+      "living_reward": -25.0,
+      "junction_3_1_action": "E",
+      "route_choice": "Wind Canyon Shortcut",
+      "mdp_delivery_rate": 46.75,
+      "mdp_crash_rate": 53.25,
+      "mdp_exact_v0": -217.716,
+      "astar_exact_v0": -222.122
+    }
+  ]
+}

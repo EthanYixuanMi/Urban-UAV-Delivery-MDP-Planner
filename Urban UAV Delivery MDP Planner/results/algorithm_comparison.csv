@@ -1,0 +1,4 @@
+map_id,map_name,flyable_states,vi_iterations,vi_policy_converged_iter,vi_q_backups,vi_runtime_ms,pi_outer_iterations,pi_linear_runtime_ms,pi_linear_q_backups,pi_iter_eval_sweeps,pi_iter_runtime_ms,max_vi_pi_diff
+downtown_canyon,Downtown Wind Canyon,44,104,18,18304,10.636,10,4.923,2200,936,29.257,4.81e-06
+harbor_storm,Harbor Bridge Storm,53,39,14,8268,5.268,6,4.893,1590,607,21.915,5.4e-07
+skyline_maze,Midtown Skyline Maze,54,70,11,15120,8.811,7,4.898,1890,803,28.517,2.95e-06
