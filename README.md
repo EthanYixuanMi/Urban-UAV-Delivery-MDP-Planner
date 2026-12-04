@@ -64,7 +64,7 @@ Autonomous medical delivery UAVs operating in dense downtown airspace must balan
 - **Transition Dynamics** $T(s, a, s')$: Executing action $a$ moves in the intended direction with probability $1 - \sigma(s)$ and drifts perpendicularly left or right with probability $\sigma(s)/2$ each. Default local crosswind noise is $\sigma(\text{Calm}) = 0.10$ (`90 / 5 / 5`) and $\sigma(\text{Wind Canyon}) = 0.40$ (`60 / 20 / 20`).
 - **Rewards** $R(s, a, s')$ **& Discount** ($\gamma$): $+100$ upon entering `G`, $-100$ upon entering `X`, and $r_{\text{living}} = -1.0$ per non-terminal step, with default discount factor $\gamma = 0.95$.
 
-### Bellman Optimality Equations (CPS 4801 Lectures 5 & 6)
+### Bellman Optimality Equations
 
 $$
 Q^{\ast}(s, a) = \sum_{s'} T(s, a, s')\left[R(s, a, s') + \gamma V^{\ast}(s')\right]
