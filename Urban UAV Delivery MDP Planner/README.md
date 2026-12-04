@@ -128,7 +128,7 @@ Because aiming North bounces safely off the skyscraper while perpendicular gusts
 
 ---
 
-## 6. Known Limitations (Grounded in CPS 4801 Lectures 5 & 6)
+## 6. Known Limitations
 
 1. **Offline Planning / Known Dynamics Assumption**: Both Value Iteration and Policy Iteration assume exact prior knowledge of $T(s, a, s')$ and $R(s, a, s')$. Real urban micro-gusts change dynamically; unknown dynamics require **online Reinforcement Learning** (e.g., Q-learning, introduced at the end of Lecture 6).
 2. **State-Space Scaling**: Adding continuous velocity, altitude layers, or explicit battery-level states causes tabular dynamic programming ($O(S^2 A)$ per VI sweep; $O(S^3)$ for exact linear PI) to scale poorly, motivating approximate value functions in larger domains.
