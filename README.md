@@ -4,11 +4,6 @@
 
 **Autonomous Medical Drone Routing Under Stochastic Crosswinds via Exact Value Iteration & Policy Iteration**
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B%20Stdlib%20Only-3776AB?style=for-the-badge&logo=python&logoColor=white)](#5-quick-start--reproduction)
-[![Offline Web Demo](https://img.shields.io/badge/Interactive%20Demo-Offline%20HTML5%20Canvas-10B981?style=for-the-badge&logo=html5&logoColor=white)](#2-interactive-web-demo--visual-showcase)
-[![Course](https://img.shields.io/badge/CPS%204801-Artificial%20Intelligence-0284C7?style=for-the-badge)](#)
-[![Zero Dependencies](https://img.shields.io/badge/Core%20Solver-Zero%20External%20Deps-F59E0B?style=for-the-badge)](#6-repository-structure-authorship--external-sources)
-
 [Live Demo Showcase](#2-interactive-web-demo--visual-showcase) •
 [Problem & MDP Formulation](#1-problem-definition--formal-mdp-formulation) •
 [Transparent Bellman Example](#3-transparent-bellman-walkthrough--cell-3-4-wall-bounce) •
