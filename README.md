@@ -8,8 +8,7 @@
 [Problem & MDP Formulation](#1-problem-definition--formal-mdp-formulation) •
 [Transparent Bellman Example](#3-transparent-bellman-walkthrough--cell-3-4-wall-bounce) •
 [Quantitative Benchmarks](#4-quantitative-benchmarks--course-theory-verification) •
-[Quick Start](#5-quick-start--reproduction) •
-[Short Submission README](Urban%20UAV%20Delivery%20MDP%20Planner/README.md)
+[Quick Start](#5-quick-start--reproduction)
 
 <br />
 
