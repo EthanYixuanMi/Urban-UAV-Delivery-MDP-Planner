@@ -4,12 +4,6 @@
 
 **Autonomous Medical Drone Routing Under Stochastic Crosswinds via Exact Value Iteration & Policy Iteration**
 
-[Live Demo Showcase](#2-interactive-web-demo--visual-showcase) •
-[Problem & MDP Formulation](#1-problem-definition--formal-mdp-formulation) •
-[Transparent Bellman Example](#3-transparent-bellman-walkthrough--cell-3-4-wall-bounce) •
-[Quantitative Benchmarks](#4-quantitative-benchmarks--course-theory-verification) •
-[Quick Start](#5-quick-start--reproduction)
-
 <br />
 
 <img src="assets/demo_swarm_race.gif" alt="Live 20-UAV Swarm Race: MDP Optimal vs. Deterministic A* on Downtown Wind Canyon" width="760" />
